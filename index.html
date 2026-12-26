@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alien Signal — All 6 Languages</title>
-<meta name="claude:search" content="A vocabulary pad styled as an alien radio receiver, with Sumerian, Nahuatl, Chinese, Latin, Arabic and Russian (Cyrillic) decks, plus an All mode combining every word from all six languages. Each word appears over a glitching wireframe alien, is spoken aloud and shows its English meaning, by tapping or in an auto-advance mode.">
+<title>Alien Signal — All 6 Decks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+Cuneiform&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--case:#d5e4de;color-scheme:light}
@@ -18,10 +17,13 @@ body{background:var(--case);display:flex;align-items:center;justify-content:cent
 canvas{position:absolute;inset:0;width:100%;height:100%}
 .pad::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.3) 2px 4px)}
 header,.hz,p,.row,#tp,#badge{position:relative}
-header{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:.85rem}
-#badge{margin-top:8px;padding:2px 10px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--m);border:1px solid var(--m);border-radius:999px;background:rgba(2,9,11,.78);min-height:1.45em;display:inline-flex;align-items:center;justify-content:center}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
+.hdr-r{display:flex;align-items:center;gap:8px}
 button{font:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+#liveBtn{padding:3px 8px;font-size:.75rem;color:var(--c);background:rgba(2,9,11,.85);border:1px solid var(--c)}
+#liveBtn.on{background:var(--g);color:var(--scr);border-color:var(--g)}
+#badge{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 8px;border:1px solid var(--m);color:var(--m);background:rgba(2,9,11,.8)}
 .hz{flex:1;width:100%;background:none;border:0;color:var(--w);font-family:"PingFang SC","Noto Sans SC","Noto Sans Cuneiform",sans-serif;line-height:1.1;white-space:nowrap;text-shadow:0 0 3px var(--scr),0 0 18px var(--g)}
 .j{animation:j .45s steps(2)}
 @keyframes j{0%{transform:translateX(-12px) skewX(25deg);text-shadow:-9px 0 var(--m),9px 0 var(--c)}40%{transform:translateX(9px);text-shadow:7px 3px var(--m),-7px -3px var(--c);clip-path:inset(30% 0 20% 0)}70%{transform:translateX(-4px) skewX(-12deg)}}
@@ -40,1044 +42,181 @@ button:focus-visible{outline:2px solid var(--m);outline-offset:2px}
 .bar i.run{animation:fill 10s linear forwards}
 @keyframes fill{to{transform:scaleX(1)}}
 #auto.on{background:var(--g);color:var(--scr)}
-#liveBtn{padding:2px 8px;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--c);background:rgba(2,9,11,.85);border:1px solid var(--c);border-radius:4px;margin-left:8px}
-#liveBtn.on{background:var(--c);color:var(--scr);box-shadow:0 0 8px var(--c)}
 @media (prefers-reduced-motion:reduce){.j{animation:none}}
 </style>
 </head>
 <body>
 <main class="pad">
 <canvas aria-hidden="true"></canvas>
-<header><span>👾 alien signal</span><div><span id="ct"></span><button id="liveBtn" type="button" title="Toggle live Wiktionary lemma fetching">📡 Live</button></div></header>
-<nav id="langs" aria-label="Language decks"></nav>
-<span id="badge" aria-live="polite">All</span>
-<button class="hz" id="hz" lang="zh-CN"></button>
+<header><span>👾 alien signal</span><span class="hdr-r"><button id="liveBtn" type="button" class="on">📡 Live</button><span id="ct"></span></span></header>
+<nav id="langs"></nav>
+<span id="badge"></span>
+<button class="hz" id="hz" lang="en"></button>
 <p id="py"></p>
 <p id="en"></p>
-<p id="st">Tap Auto for a new word every 10 seconds</p>
+<p id="st">Live Wiktionary scan active • Tap Auto for 10s</p>
 <div class="bar"><i id="bar"></i></div>
 <div class="row"><button id="say">🔊 Hear</button><button id="auto">▶ Auto</button><button id="nx">Next</button></div>
 <button id="tp">Show reading</button>
 </main>
 <script>
-/*
-  External dictionary support (optional, for Vercel / GitHub Pages):
-  Drop JSON files in ./data/ matching these names:
-    ./data/sumerian.json
-    ./data/nahuatl.json
-    ./data/chinese.json
-    ./data/latin.json
-    ./data/arabic.json
-    ./data/cyrillic.json
-
-  Accepted JSON entry formats (array of entries):
-    1) Tuples:  [["word", "reading", "meaning", "optionalTtsText"], ...]
-    2) Objects: [{"w":"...", "r":"...", "m":"...", "t":"..."}, ...]
-       or       [{"word":"...", "reading":"...", "meaning":"...", "tts":"..."}, ...]
-
-  Missing files (404) or offline requests fail silently and keep the built-in decks.
-*/
-
-// Core Chinese vocabulary deck
-const W=`外星人|wàixīngrén|alien
-信号|xìnhào|signal
-星星|xīngxing|star
-月亮|yuèliang|moon
-太阳|tàiyáng|sun
-宇宙|yǔzhòu|universe
-飞船|fēichuán|spaceship
-梦|mèng|dream
-你好|nǐ hǎo|hello
-谢谢|xièxie|thank you
-再见|zàijiàn|goodbye
-我|wǒ|I, me
-你|nǐ|you
-朋友|péngyou|friend
-家|jiā|home, family
-爱|ài|love
-人|rén|person
-好|hǎo|good
-大|dà|big
-小|xiǎo|small
-水|shuǐ|water
-火|huǒ|fire
-山|shān|mountain
-树|shù|tree
-花|huā|flower
-雨|yǔ|rain
-风|fēng|wind
-天|tiān|sky, day
-猫|māo|cat
-狗|gǒu|dog
-鱼|yú|fish
-鸟|niǎo|bird
-吃|chī|to eat
-喝|hē|to drink
-看|kàn|to look
-听|tīng|to listen
-说|shuō|to speak
-走|zǒu|to walk
-跑|pǎo|to run
-睡觉|shuìjiào|to sleep
-学习|xuéxí|to study
-喜欢|xǐhuan|to like
-茶|chá|tea
-米饭|mǐfàn|cooked rice
-苹果|píngguǒ|apple
-书|shū|book
-手机|shǒujī|mobile phone
-电脑|diànnǎo|computer
-游戏|yóuxì|game
-今天|jīntiān|today
-明天|míngtiān|tomorrow
-昨天|zuótiān|yesterday
-红|hóng|red
-蓝|lán|blue
-绿色|lǜsè|green
-快乐|kuàilè|happy
-一|yī|one
-二|èr|two
-三|sān|three
-四|sì|four
-五|wǔ|five
-六|liù|six
-七|qī|seven
-八|bā|eight
-九|jiǔ|nine
-十|shí|ten
-百|bǎi|hundred
-妈妈|māma|mom
-爸爸|bàba|dad
-哥哥|gēge|older brother
-姐姐|jiějie|older sister
-弟弟|dìdi|younger brother
-妹妹|mèimei|younger sister
-老师|lǎoshī|teacher
-学生|xuésheng|student
-医生|yīshēng|doctor
-他|tā|he, him
-她|tā|she, her
-我们|wǒmen|we, us
-是|shì|to be
-不|bù|no, not
-有|yǒu|to have
-没有|méiyǒu|to not have
-很|hěn|very
-这|zhè|this
-那|nà|that
-什么|shénme|what
-谁|shéi|who
-哪里|nǎlǐ|where
-为什么|wèishénme|why
-怎么|zěnme|how
-请|qǐng|please
-对不起|duìbuqǐ|sorry
-想|xiǎng|to think, to want
-要|yào|to want
-来|lái|to come
-去|qù|to go
-买|mǎi|to buy
-写|xiě|to write
-读|dú|to read
-做|zuò|to do, to make
-玩|wán|to play
-知道|zhīdào|to know
-笑|xiào|to laugh, to smile
-哭|kū|to cry
-唱歌|chànggē|to sing
-跳舞|tiàowǔ|to dance
-飞|fēi|to fly
-学校|xuéxiào|school
-商店|shāngdiàn|shop
-医院|yīyuàn|hospital
-中国|Zhōngguó|China
-城市|chéngshì|city
-海|hǎi|sea
-云|yún|cloud
-面条|miàntiáo|noodles
-面包|miànbāo|bread
-牛奶|niúnǎi|milk
-咖啡|kāfēi|coffee
-鸡蛋|jīdàn|egg
-水果|shuǐguǒ|fruit
-菜|cài|vegetable, dish
-钱|qián|money
-车|chē|car, vehicle
-门|mén|door
-桌子|zhuōzi|table
-椅子|yǐzi|chair
-衣服|yīfu|clothes
-多|duō|many
-少|shǎo|few
-热|rè|hot
-冷|lěng|cold
-高|gāo|tall, high
-新|xīn|new
-旧|jiù|old (things)
-快|kuài|fast
-慢|màn|slow
-难|nán|difficult
-容易|róngyì|easy
-累|lèi|tired
-饿|è|hungry
-酷|kù|cool
-黑|hēi|black
-白|bái|white
-黄|huáng|yellow
-现在|xiànzài|now
-早上|zǎoshang|morning
-晚上|wǎnshang|evening
-年|nián|year
-时间|shíjiān|time
-马|mǎ|horse
-牛|niú|cow
-羊|yáng|sheep
-猪|zhū|pig
-兔子|tùzi|rabbit
-老虎|lǎohǔ|tiger
-龙|lóng|dragon
-熊猫|xióngmāo|panda
-猴子|hóuzi|monkey
-蛇|shé|snake
-头|tóu|head
-眼睛|yǎnjing|eye
-耳朵|ěrduo|ear
-鼻子|bízi|nose
-嘴|zuǐ|mouth
-手|shǒu|hand
-脚|jiǎo|foot
-心|xīn|heart
-雪|xuě|snow
-河|hé|river
-石头|shítou|stone
-草|cǎo|grass
-地球|dìqiú|Earth
-空气|kōngqì|air
-光|guāng|light
-飞机|fēijī|airplane
-火车|huǒchē|train
-公共汽车|gōnggòng qìchē|bus
-地铁|dìtiě|subway
-机场|jīchǎng|airport
-饭店|fàndiàn|restaurant
-银行|yínháng|bank
-公园|gōngyuán|park
-房间|fángjiān|room
-电视|diànshì|television
-电影|diànyǐng|movie
-音乐|yīnyuè|music
-照片|zhàopiàn|photo
-笔|bǐ|pen
-纸|zhǐ|paper
-床|chuáng|bed
-窗户|chuānghu|window
-钥匙|yàoshi|key
-帽子|màozi|hat
-肉|ròu|meat
-汤|tāng|soup
-糖|táng|sugar, candy
-果汁|guǒzhī|juice
-西瓜|xīguā|watermelon
-香蕉|xiāngjiāo|banana
-蛋糕|dàngāo|cake
-饺子|jiǎozi|dumplings
-开|kāi|to open
-关|guān|to close
-坐|zuò|to sit
-站|zhàn|to stand
-给|gěi|to give
-找|zhǎo|to look for
-帮助|bāngzhù|to help
-工作|gōngzuò|to work, job
-休息|xiūxi|to rest
-开始|kāishǐ|to begin
-问|wèn|to ask
-回答|huídá|to answer
-记得|jìde|to remember
-忘记|wàngjì|to forget
-等|děng|to wait
-穿|chuān|to wear
-洗|xǐ|to wash
-游泳|yóuyǒng|to swim
-短|duǎn|short
-远|yuǎn|far
-近|jìn|near
-好看|hǎokàn|good-looking
-好吃|hǎochī|tasty
-有趣|yǒuqù|interesting
-高兴|gāoxìng|glad
-生气|shēngqì|angry
-害怕|hàipà|scared
-干净|gānjìng|clean
-贵|guì|expensive
-便宜|piányi|cheap
-上|shàng|up, above
-下|xià|down, below
-里|lǐ|inside
-外|wài|outside
-前|qián|front
-后|hòu|behind
-左|zuǒ|left
-右|yòu|right
-星期|xīngqī|week
-小时|xiǎoshí|hour
-分钟|fēnzhōng|minute
-春天|chūntiān|spring
-夏天|xiàtiān|summer
-秋天|qiūtiān|autumn
-冬天|dōngtiān|winter
-名字|míngzi|name
-语言|yǔyán|language
-世界|shìjiè|world
-问题|wèntí|question
-答案|dá’àn|answer
-时候|shíhou|time, moment
-地方|dìfang|place
-东西|dōngxi|thing
-事情|shìqing|matter
-天气|tiānqì|weather
-身体|shēntǐ|body
-孩子|háizi|child
-男人|nánrén|man
-女人|nǚrén|woman
-认识|rènshi|to know someone
-觉得|juéde|to feel, to think
-可以|kěyǐ|can, may
-应该|yīnggāi|should
-一起|yìqǐ|together
-因为|yīnwèi|because
-所以|suǒyǐ|so
-但是|dànshì|but
-可能|kěnéng|maybe
-非常|fēicháng|extremely
-未来|wèilái|future
-机器人|jīqìrén|robot
-火箭|huǒjiàn|rocket
-行星|xíngxīng|planet
-银河|yínhé|Milky Way
-黑洞|hēidòng|black hole
-地图|dìtú|map
-故事|gùshi|story
-颜色|yánsè|color`.split('\n').map(s=>s.split('|'));
-
-const P=s=>s.split('\n').map(r=>r.split('|'));
-
-// All 6 language decks with preferred SpeechSynthesis locale codes
-const D={
-Sumerian:[['it-IT'],P(`𒀭|an|sky, heaven
+const P=s=>s.trim().split('\n').map(r=>r.split('|'));
+const META={
+  Sumerian:{langs:['it-IT'],cat:'Sumerian_lemmas',note:'Sumerian sound is a rough reconstruction'},
+  Nahuatl:{langs:['es-MX','es-US','es-ES'],cat:'Nahuatl_lemmas',note:'Classical Nahuatl, read by a Spanish voice'},
+  Chinese:{langs:['zh-CN','zh-TW'],cat:'Mandarin_lemmas',note:'Mandarin Chinese'},
+  Latin:{langs:['it-IT'],cat:'Latin_lemmas',note:'Church-style Latin, read by an Italian voice'},
+  Arabic:{langs:['ar-SA','ar-001'],cat:'Arabic_lemmas',note:'Modern Standard Arabic'},
+  Cyrillic:{langs:['ru-RU'],cat:'Russian_lemmas',note:'Cyrillic script — Russian lemmas'}
+};
+const FALLBACK={
+  Sumerian:P(`𒀭|an|sky, heaven
 𒆠|ki|earth, place|chi
 𒀀|a|water
 𒌓|ud|day, sun
-𒀯|mul|star
-𒆳|kur|mountain, land
 𒈗|lugal|king
-𒂗|en|lord
-𒇽|lu₂|person|lu
-𒊩|munus|woman
-𒂼|ama|mother
-𒀜|ad|father
-𒌉|dumu|child
-𒂍|e₂|house, temple|e
-𒌷|uru|city
-𒃲|gal|big, great
-𒅆|igi|eye|ighi
-𒅗|ka|mouth
-𒋗|šu|hand|sciu
-𒊕|saĝ|head|sang
-𒄞|gud|ox
-𒇻|udu|sheep
-𒄩|ku₆|fish|cu
-𒌨|ur|dog
-𒉈|izi|fire
-𒄑|ĝeš|tree, wood|ghesh
-𒁾|dub|clay tablet
-𒍣|zi|life
-𒃻|ninda|bread
-𒂵|ga|milk
-𒀀𒊮|a-šag₄|field|asciag
-𒂍𒃲|e₂-gal|palace|egal
-𒎏|nin|lady, queen
-𒌨𒈤|ur-maḫ|lion|urmach
-𒀲|anše|donkey|ansce
-𒄷|mušen|bird|muscen
-𒊺|še|barley|sce
-𒄀|gi|reed|ghi
-𒅎|im|wind
-𒈣|ma₂|boat|ma
-𒁺|du|to go
-𒅥|gu₇|to eat|gu
-𒅘|nag|to drink
-𒋧|sum|to give
-𒄭|dug₃|good|dug
-𒈬|mu|name, year
-𒊮|šag₄|heart, inside|sciag
-𒉡|nu|not
-𒁹|diš|one|dish
-𒈫|min|two
-𒐈|eš₅|three|esh
-𒐉|limmu|four
-𒌋|u|ten
-𒌗|iti|month
-𒂊|e|to speak
-𒆬|kug|pure, shining|cug
-𒍏|urudu|copper
-𒋛|si|horn
-𒆠𒂗𒄀|ki-en-gi|Sumer|chienghi
-𒌉𒊩|dumu-munus|daughter|dumu munus
-𒌉𒍑|dumu-nita|son|dumu nita
-𒍑|nita|male
-𒀀𒀊𒁀|a-ab-ba|sea|aabba
-𒀊𒁀|ab-ba|elder, father|abba
-𒉌|i₃|oil|i
-𒁉|kaš|beer|cash
-𒀭𒌓|utu|Utu, sun god
-𒀭𒈹|inanna|Inanna, goddess
-𒅴|eme|tongue, language`)],
-Nahuatl:[['es-MX','es-US','es-ES'],P(`niltze||hello
+𒅴|eme|tongue, language`),
+  Nahuatl:P(`niltze||hello
 tlazohcamati||thank you
 atl||water
 tletl||fire
-tlalli||earth|tlali
-ehecatl||wind
 tonatiuh||sun
-metztli||moon
-citlalin||star
-ilhuicatl||sky
-tepetl||mountain
-cuahuitl||tree
-xochitl||flower|shochitl
-calli||house|cali
-tlacatl||person
-cihuatl||woman
-nantli||mother
-tahtli||father
-conetl||child
-itzcuintli||dog
-michin||fish
-tototl||bird
-coatl||snake
-ocelotl||jaguar
-tochtli||rabbit
-cuauhtli||eagle
-yollotl||heart|yolotl
-cacahuatl||cacao
-cuicatl||song
-ce||one
-ome||two
-yei||three
-nahui||four
-macuilli||five|macuili
-chicuace||six|chicuase
-chicome||seven
-chicuei||eight
-chiucnahui||nine
-mahtlactli||ten|matlactli
-cualli||good|cuali
-axcan||now|ashcan
-moztla||tomorrow
-yalhua||yesterday
-tlahtolli||word, language|tlatoli
-amoxtli||book|amoshtli
-temictli||dream
-yohualli||night|youali
-tlahuilli||light|tlahuili
-tlaolli||maize kernels|tlaoli
-etl||bean
-chilli||chili pepper|chili
-ahuacatl||avocado
-tomatl||tomatillo
-iztatl||salt
-atoyatl||river
-tzontecomatl||head
-ixtelolotli||eye|ishtelolotli
-maitl||hand
-camatl||mouth
-yacatl||nose
-huey||big
-chichiltic||red
-iztac||white
-tliltic||black
-tlalticpac||the world
-altepetl||town, city
-ohtli||road|otli
-acalli||boat|acali
-amatl||paper
-tilmatli||cloak
-petlatl||woven mat
-comitl||pot
-molli||sauce|moli
-atolli||maize drink|atoli
-tamalli||tamale|tamali
-neuctli||honey
-papalotl||butterfly
-azcatl||ant
-cueyatl||frog
-coyotl||coyote
-mazatl||deer
-ozomatli||monkey
-cipactli||crocodile
-quiahuitl||rain
-mixtli||cloud|mishtli
-teocalli||temple|teocali
-tlamatini||wise person
-temachtiani||teacher
-tlilli||black ink|tlili`)],
-Chinese:[['zh-CN','zh-TW'],W.slice()],
-Latin:[['it-IT'],P(`salve||hello
-gratias||thank you|grazias
-vale||goodbye
+tlahtolli||word, language|tlatoli`),
+  Chinese:P(`外星人|wàixīngrén|alien
+信号|xìnhào|signal
+星星|xīngxing|star
+水|shuǐ|water
+爱|ài|love
+语言|yǔyán|language`),
+  Latin:P(`salve||hello
 aqua||water
 ignis||fire
-terra||earth
-caelum||sky|celum
-sol||sun
-luna||moon
-stella||star
-mons||mountain
-mare||sea
-arbor||tree
-flos||flower
-domus||house
-homo||human
-femina||woman
-mater||mother
-pater||father
-amicus||friend
-amor||love
-vita||life
-cor||heart
-canis||dog
-feles||cat
-avis||bird
-piscis||fish
-liber||book
 lux||light
-nox||night
-dies||day
-somnium||dream
-ita||yes
-non||no, not
-unus||one
-duo||two
-tres||three
-quattuor||four
-quinque||five
-sex||six
-septem||seven
-octo||eight
-novem||nine
-decem||ten
-soror||sister
-frater||brother
-puer||boy
-puella||girl
-rex||king
-regina||queen
-caput||head
-oculus||eye
-manus||hand
-panis||bread
-lac||milk
-flumen||river
-nubes||cloud
-ventus||wind
-pluvia||rain
-nix||snow
-tempus||time
-equus||horse
-leo||lion
-bonus||good
-novus||new
 verbum||word
-lingua||language
-veritas||truth
-ego||I
-tu||you
-nos||we
-sum||I am
-amo||I love
-video||I see
-audio||I hear
-dico||I say
-lego||I read
-scribo||I write
-ambulo||I walk
-curro||I run
-dormio||I sleep
-bibo||I drink
-edo||I eat
-hodie||today
-cras||tomorrow
-heri||yesterday
-semper||always
-numquam||never
-silva||forest
-insula||island
-urbs||city
-via||road
-porta||gate, door
-mensa||table
-schola||school|scola
-magister||teacher
-discipulus||student
-sapientia||wisdom|sapienzia`)],
-Arabic:[['ar-SA','ar-001'],P(`مرحبا|marḥaban|hello
-شكرا|shukran|thank you
-سلام|salām|peace
+lingua||language`),
+  Arabic:P(`مرحبا|marḥaban|hello
 ماء|māʼ|water
 نار|nār|fire
-أرض|ʼarḍ|earth
-سماء|samāʼ|sky
 شمس|shams|sun
-قمر|qamar|moon
-نجمة|najma|star
-جبل|jabal|mountain
-بحر|baḥr|sea
-شجرة|shajara|tree
-زهرة|zahra|flower
-بيت|bayt|house
-رجل|rajul|man
-امرأة|imraʼa|woman
-أُمّ|ʼumm|mother
-أب|ʼab|father
-صديق|ṣadīq|friend
-حُبّ|ḥubb|love
-قلب|qalb|heart
-كلب|kalb|dog
-قطة|qiṭṭa|cat
-طائر|ṭāʼir|bird
-سمكة|samaka|fish
-كتاب|kitāb|book
-نور|nūr|light
-ليل|layl|night
-يوم|yawm|day
-خُبز|khubz|bread
-حُلم|ḥulm|dream
-نعم|naʿam|yes
-لا|lā|no
-واحد|wāḥid|one
-اثنان|ithnān|two
-ثلاثة|thalātha|three
-أربعة|arbaʿa|four
-خمسة|khamsa|five
-ستة|sitta|six
-سبعة|sabʿa|seven
-ثمانية|thamāniya|eight
-تسعة|tisʿa|nine
-عشرة|ʿashara|ten
-أخ|akh|brother
-أخت|ukht|sister
-ولد|walad|boy
-بنت|bint|girl
-مَلِك|malik|king
-رأس|raʼs|head
-عين|ʿayn|eye
-يد|yad|hand
-نهر|nahr|river
-مطر|maṭar|rain
-ريح|rīḥ|wind
-ثلج|thalj|snow
-حصان|ḥiṣān|horse
-أسد|asad|lion
-أحمر|aḥmar|red
-أبيض|abyaḍ|white
-أسود|aswad|black
-جديد|jadīd|new
 لغة|lugha|language
-كلمة|kalima|word
-أنا|anā|I
-أنت|anta|you
-هو|huwa|he
-هي|hiya|she
-نحن|naḥnu|we
-اليوم|al-yawm|today
-غداً|ghadan|tomorrow
-أمس|ams|yesterday
-مدرسة|madrasa|school
-مُعَلِّم|muʿallim|teacher
-طالب|ṭālib|student
-مدينة|madīna|city
-طريق|ṭarīq|road
-باب|bāb|door
-نافذة|nāfidha|window
-كرسي|kursī|chair
-قلم|qalam|pen
-ورقة|waraqa|sheet of paper
-قهوة|qahwa|coffee
-شاي|shāy|tea
-تفاحة|tuffāḥa|apple
-لحم|laḥm|meat
-ملح|milḥ|salt
-صباح|ṣabāḥ|morning
-مساء|masāʼ|evening
-مَن|man|who
-ماذا|mādhā|what
-أين|ayna|where
-لماذا|limādhā|why
-كيف|kayfa|how`)],
-Cyrillic:[['ru-RU'],P(`привет|privét|hi
-спасибо|spasíbo|thank you
-пока|poká|bye
-да|da|yes
-нет|net|no
+كلمة|kalima|word`),
+  Cyrillic:P(`привет|privét|hi
 вода|vodá|water
 огонь|ogón’|fire
-земля|zemlyá|earth
-небо|nébo|sky
 солнце|sóntse|sun
-луна|luná|moon
-звезда|zvezdá|star
-гора|gorá|mountain
-море|móre|sea
-дерево|dérevo|tree
-цветок|tsvetók|flower
-дом|dom|house
-человек|chelovék|person
-мама|máma|mom
-папа|pápa|dad
-друг|drug|friend
-любовь|lyubóv’|love
-сердце|sértse|heart
-собака|sobáka|dog
-кошка|kóshka|cat
-птица|ptítsa|bird
-рыба|rýba|fish
-книга|kníga|book
-свет|svet|light
-ночь|noch’|night
-день|den’|day
-мечта|mechtá|dream
-один|odín|one
-два|dva|two
-три|tri|three
-четыре|chetýre|four
-пять|pyat’|five
-шесть|shest’|six
-семь|sem’|seven
-восемь|vósem’|eight
-девять|dévyat’|nine
-десять|désyat’|ten
-брат|brat|brother
-сестра|sestrá|sister
-мальчик|mál’chik|boy
-девочка|dévochka|girl
-голова|golová|head
-глаз|glaz|eye
-рука|ruká|hand
-река|reká|river
-дождь|dozhd’|rain
-ветер|véter|wind
-снег|sneg|snow
-лошадь|lóshad’|horse
-лев|lev|lion
-красный|krásnyy|red
-белый|bélyy|white
-чёрный|chyórnyy|black
-новый|nóvyy|new
-хороший|khoróshiy|good
 слово|slóvo|word
-язык|yazýk|language
-время|vrémya|time
-хорошо|khoroshó|well, OK
-я|ya|I
-ты|ty|you
-он|on|he
-она|oná|she
-мы|my|we
-сегодня|sevódnya|today
-завтра|závtra|tomorrow
-вчера|vcherá|yesterday
-школа|shkóla|school
-учитель|uchítel’|teacher
-ученик|ucheník|pupil
-город|górod|city
-дорога|doróga|road
-дверь|dver’|door
-окно|oknó|window
-стол|stol|table
-стул|stul|chair
-ручка|rúchka|pen
-чай|chai|tea
-кофе|kófe|coffee
-яблоко|yábloko|apple
-мясо|myáso|meat
-соль|sol’|salt
-утро|útro|morning
-вечер|vécher|evening
-кто|kto|who
-что|shto|what
-где|gde|where
-почему|pochemú|why
-как|kak|how`)]
+язык|yazýk|language`)
 };
 
-const NOTE={
-  Sumerian:'Sumerian sound is a rough reconstruction',
-  Nahuatl:'Classical Nahuatl, read by a Spanish voice',
-  Latin:'Church-style Latin, read by an Italian voice',
-  Cyrillic:'Cyrillic is a script. These words are Russian'
-};
-
-// Map each deck name to its optional external JSON path
-const DATA_FILES={
-  Sumerian:'./data/sumerian.json',
-  Nahuatl:'./data/nahuatl.json',
-  Chinese:'./data/chinese.json',
-  Latin:'./data/latin.json',
-  Arabic:'./data/arabic.json',
-  Cyrillic:'./data/cyrillic.json'
-};
-
-// In-memory cache so each JSON file is fetched at most once
-const loadCache={}; // { [lang]: 'loaded' | 'failed' | Promise }
-let statusFlash='';
-let statusTimer=null;
-
-// Live Wiktionary API configuration for all 6 languages
-const WIKT_CAT={
-  Sumerian:'Category:Sumerian_lemmas',
-  Nahuatl:'Category:Classical_Nahuatl_lemmas',
-  Chinese:'Category:Mandarin_lemmas',
-  Latin:'Category:Latin_lemmas',
-  Arabic:'Category:Arabic_lemmas',
-  Cyrillic:'Category:Russian_lemmas'
-};
-const WIKT_SECTION={
-  Sumerian:['Sumerian'],
-  Nahuatl:['Classical Nahuatl','Nahuatl'],
-  Chinese:['Chinese','Mandarin'],
-  Latin:['Latin'],
-  Arabic:['Arabic'],
-  Cyrillic:['Russian']
-};
-let liveMode=false;
-const liveFetching={}; // { [lang]: boolean }
-const liveCursor={};   // { [lang]: string | null } continuation token per category
-const liveSeen=new Set(); // deduplicate live-fetched "lang::word" pairs
-
-// Strip HTML tags and normalize whitespace for concise English glosses
-function cleanGloss(html){
-  if(!html)return'';
-  const div=document.createElement('div');
-  div.innerHTML=html;
-  const txt=(div.textContent||div.innerText||'').replace(/\s+/g,' ').trim();
-  // Trim trailing parenthetical or overly long dictionary notes
-  const short=txt.split(/[;—]/)[0].trim();
-  return short.length>64?short.slice(0,61)+'…':short;
-}
-
-// Fetch a concise English definition for a single word from Wiktionary REST API
-async function fetchWiktionaryDef(word,langName){
-  const url='https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word);
-  const res=await fetch(url,{headers:{Accept:'application/json'}});
-  if(!res.ok)return null;
-  const data=await res.json();
-  const wanted=WIKT_SECTION[langName]||[langName];
-  // Match the relevant language section in REST response (keyed by lang code or language name)
-  for(const key of Object.keys(data)){
-    const sections=data[key];
-    if(!Array.isArray(sections))continue;
-    for(const sec of sections){
-      if(!sec||!sec.language)continue;
-      const matched=wanted.some(w=>sec.language.toLowerCase()===w.toLowerCase());
-      if(!matched)continue;
-      const defs=sec.definitions;
-      if(!Array.isArray(defs))continue;
-      for(const d of defs){
-        const gloss=cleanGloss(d.definition);
-        if(gloss)return gloss;
-      }
-    }
-  }
-  return null;
-}
-
-// Fetch a batch of single-word lemmas from Wiktionary categorymembers API (CORS enabled with origin=*)
-async function fetchLiveBatch(langName){
-  if(!liveMode||liveFetching[langName])return;
-  const cat=WIKT_CAT[langName];
-  if(!cat)return;
-  liveFetching[langName]=true;
-  try{
-    const params=new URLSearchParams({
-      action:'query',
-      generator:'categorymembers',
-      gcmtitle:cat,
-      gcmtype:'page',
-      gcmnamespace:'0',
-      gcmlimit:'20',
-      format:'json',
-      origin:'*'
-    });
-    if(liveCursor[langName]){
-      params.set('gcmcontinue',liveCursor[langName]);
-    }
-    const res=await fetch('https://en.wiktionary.org/w/api.php?'+params.toString());
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const json=await res.json();
-    liveCursor[langName]=json?.continue?.gcmcontinue||null;
-    const pages=json?.query?.pages?Object.values(json.query.pages):[];
-    if(!pages.length){
-      flashStatus('Live: no more entries found');
-      return;
-    }
-    // Filter out multi-word phrases, prefixes/suffixes, and already-seen words
-    const candidates=pages
-      .map(p=>p.title)
-      .filter(t=>t&&!/\s/.test(t)&&!t.startsWith('-')&&!t.endsWith('-')&&!liveSeen.has(langName+'::'+t));
-
-    // Shuffle and take up to 5 words per batch to avoid rate limiting
-    for(let k=candidates.length-1;k>0;k--){
-      const j=Math.floor(Math.random()*(k+1));
-      [candidates[k],candidates[j]]=[candidates[j],candidates[k]];
-    }
-    const picked=candidates.slice(0,5);
-    const newEntries=[];
-    for(const word of picked){
-      liveSeen.add(langName+'::'+word);
-      try{
-        const def=await fetchWiktionaryDef(word,langName);
-        if(def){
-          newEntries.push([word,word,def]);
-        }
-      }catch(_){
-        // Skip individual definition failures quietly
-      }
-    }
-    if(newEntries.length){
-      const prevLen=D[langName][1].length;
-      const merged=mergeDeck(D[langName][1],newEntries);
-      D[langName][1]=merged;
-      if(merged.length>prevLen){
-        refreshActiveDeck(langName);
-        flashStatus('Live: pulled '+newEntries.length+' from Wiktionary ('+langName+')');
-      }
-    }
-  }catch(_){
-    flashStatus('Live: Wiktionary unavailable, using local deck');
-  }finally{
-    liveFetching[langName]=false;
-  }
-}
-
-function triggerLiveForMode(name){
-  if(!liveMode)return;
-  if(name==='All'){
-    const langs=Object.keys(WIKT_CAT);
-    const pickLang=langs[Math.floor(Math.random()*langs.length)];
-    fetchLiveBatch(pickLang);
-  }else{
-    fetchLiveBatch(name);
-  }
-}
-
-// DOM helpers and app state
 const $=id=>document.getElementById(id),hz=$('hz'),S=window.speechSynthesis;
-let mode='All'; // 'All' or one of the 6 deck names
-let deck=[];    // Array of { itemLang, entry }
-let i=0,show=false,burst=0;
-
-// Fisher-Yates shuffle on active deck
-function mix(arr,from=0){
-  for(let k=arr.length-1;k>from;k--){
-    const j=from+Math.floor(Math.random()*(k-from+1));
-    [arr[k],arr[j]]=[arr[j],arr[k]];
-  }
+const ORDER=['All',...Object.keys(META)];
+const POOLS={};
+const SEEN={};
+const CONT={};
+for(const k of Object.keys(META)){
+  POOLS[k]=FALLBACK[k].map(r=>[r[0],r[1],r[2],r[3],k]);
+  SEEN[k]=new Set(FALLBACK[k].map(r=>r[0]));
 }
 
-// Build either the combined master deck or a single-language deck
+let mode='All',deck=[],i=0,show=false,burst=0,live=true,fetching=false;
+function shuffle(arr){for(let k=arr.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[arr[k],arr[j]]=[arr[j],arr[k]]}return arr}
 function buildDeck(name){
   if(name==='All'){
-    const all=[];
-    for(const l in D){
-      for(const entry of D[l][1]){
-        all.push({itemLang:l,entry});
-      }
-    }
-    return all;
+    const merged=[];
+    for(const k of Object.keys(META))merged.push(...POOLS[k]);
+    return shuffle(merged);
   }
-  return D[name][1].map(entry=>({itemLang:name,entry}));
+  return shuffle(POOLS[name].slice());
 }
-
-// Render the current word with its source language's font sizing, direction, lang attribute, badge, and note
+function currentLang(item){return (item&&item[4])||(mode==='All'?'Chinese':mode)}
 function render(){
-  const cur=deck[i];
-  const itemLang=cur.itemLang;
-  const [h,p,m]=cur.entry;
-  const n=itemLang==='Sumerian'?3:itemLang==='Chinese'?h.length:Math.max(1,h.length*.62);
-
-  hz.lang=D[itemLang][0][0];
-  hz.dir=itemLang==='Arabic'?'rtl':'ltr';
+  if(!deck.length)deck=buildDeck(mode);
+  const item=deck[i%deck.length],lang=currentLang(item),[h,p,m]=item;
+  const n=lang==='Sumerian'?3:lang==='Chinese'?h.length:Math.max(1,h.length*.62);
+  $('badge').textContent=lang;
+  hz.lang=META[lang].langs[0];
+  hz.dir=lang==='Arabic'?'rtl':'ltr';
   hz.textContent=h;
   hz.style.fontSize=`min(${Math.min(36,68/n)}vw,${Math.min(150,300/n)}px)`;
-
-  $('badge').textContent=itemLang;
   $('py').textContent=show?p:'';
   $('en').textContent=m;
-  $('ct').textContent=(i+1)+' / '+deck.length;
+  $('ct').textContent=((i%deck.length)+1)+' / '+deck.length;
   $('tp').textContent=show?'Hide reading':'Show reading';
-  $('st').textContent=statusFlash||NOTE[itemLang]||'Tap the word to hear it';
 }
-
 function noSound(msg){show=true;$('st').textContent=msg;render()}
-
-// Speak the current word using its actual source language voice and fallback pronunciation string
 function say(){
   if(!S||!window.SpeechSynthesisUtterance)return noSound('No sound in this browser, so readings are on');
-  const cur=deck[i];
-  const itemLang=cur.itemLang;
-  const entry=cur.entry;
-  const want=D[itemLang][0],pre=want[0].slice(0,2),v=S.getVoices(),f=l=>v.find(o=>o.lang.replace('_','-')===l);
-  const voice=want.map(f).find(Boolean)||(pre!=='zh'&&v.find(o=>o.lang.startsWith(pre)));
-  const u=new SpeechSynthesisUtterance(entry[3]||entry[itemLang==='Sumerian'?1:0]);
+  const item=deck[i%deck.length],lang=currentLang(item);
+  const want=META[lang].langs,pre=want[0].slice(0,2),v=S.getVoices();
+  const voice=want.map(l=>v.find(o=>o.lang.replace('_','-')===l)).find(Boolean)||(pre!=='zh'&&v.find(o=>o.lang.startsWith(pre)));
+  const u=new SpeechSynthesisUtterance(item[3]||item[lang==='Sumerian'?1:0]);
   u.lang=want[0];u.rate=.75;
   if(voice)u.voice=voice;
-  else if(v.length)noSound('No voice found for '+itemLang+', so readings are on');
+  else if(v.length)noSound('No voice found for this language, so readings are on');
   u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))noSound('Sound was blocked, so readings are on')};
   S.cancel();S.speak(u);
 }
-
+async function fetchGloss(title){
+  try{
+    const res=await fetch('https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(title),{signal:AbortSignal.timeout(3500)});
+    if(!res.ok)return '';
+    const data=await res.json();
+    for(const bucket of Object.values(data||{})){
+      for(const entry of bucket||[]){
+        const txt=(entry.definition||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+        if(txt)return txt.slice(0,72);
+      }
+    }
+  }catch(_){}
+  return '';
+}
+async function pullLive(targetLang){
+  if(!live||fetching)return;
+  fetching=true;
+  const langs=targetLang==='All'?shuffle(Object.keys(META).slice()).slice(0,2):[targetLang];
+  let added=0;
+  try{
+    for(const lang of langs){
+      const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'categorymembers',gcmtitle:'Category:'+META[lang].cat,gcmnamespace:'0',gcmlimit:'8'});
+      if(CONT[lang])params.set('gcmcontinue',CONT[lang]);
+      const res=await fetch('https://en.wiktionary.org/w/api.php?'+params,{signal:AbortSignal.timeout(4500)});
+      if(!res.ok)continue;
+      const json=await res.json();
+      if(json.continue&&json.continue.gcmcontinue)CONT[lang]=json.continue.gcmcontinue;
+      const pages=Object.values((json.query&&json.query.pages)||{});
+      for(const pg of pages.slice(0,4)){
+        const title=(pg.title||'').trim();
+        if(!title||title.includes(':')||SEEN[lang].has(title))continue;
+        SEEN[lang].add(title);
+        const def=await fetchGloss(title)||'Wiktionary lemma';
+        const row=[title,'',def,undefined,lang];
+        POOLS[lang].push(row);
+        deck.push(row);
+        added++;
+      }
+    }
+    if(added>0){
+      $('st').textContent=`+${added} live Wiktionary word${added>1?'s':''} loaded`;
+      $('ct').textContent=((i%deck.length)+1)+' / '+deck.length;
+    }
+  }catch(_){
+    $('st').textContent='Offline/timeout — using starter fallback';
+  }finally{
+    fetching=false;
+  }
+}
 function next(){
   i++;
-  if(i>=deck.length){mix(deck,0);i=0}
+  if(i>=deck.length){deck=buildDeck(mode);i=0}
   render();
   hz.classList.remove('j');void hz.offsetWidth;hz.classList.add('j');
   burst=24;
   say();
   tick();
-  if(liveMode)triggerLiveForMode(mode);
+  if(live&&(deck.length-i<=4||Math.random()<.45))pullLive(mode);
 }
-
-// Switch between 'All' and any of the 6 individual languages
-function pick(name){
-  mode=name;
-  deck=buildDeck(name);
-  mix(deck,0);
-  i=0;
-  for(const b of $('langs').children)b.classList.toggle('on',b.textContent===name);
-  render();
-  preloadForMode(name);
-  if(liveMode)triggerLiveForMode(name);
-}
-
-// Toggle Live Wiktionary API mode
-$('liveBtn').onclick=()=>{
-  liveMode=!liveMode;
-  $('liveBtn').classList.toggle('on',liveMode);
-  $('liveBtn').textContent=liveMode?'📡 Live ON':'📡 Live';
-  if(liveMode){
-    flashStatus('Live: connecting to Wiktionary…');
-    triggerLiveForMode(mode);
-  }else{
-    flashStatus('Live: off (local + ./data decks)');
-  }
-};
-  $('langs').append(b);
-}
-
 hz.onclick=$('say').onclick=()=>{burst=10;say()};
 $('nx').onclick=next;
-
 let auto=false,lock;
 function tick(){const b=$('bar');b.classList.remove('run');if(auto){void b.offsetWidth;b.classList.add('run')}}
 async function awake(){try{if(auto)lock=await navigator.wakeLock.request('screen');else if(lock)await lock.release()}catch(e){}}
@@ -1086,15 +225,31 @@ $('auto').onclick=()=>{auto=!auto;$('auto').textContent=auto?'⏸ Pause':'▶ Au
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto)awake()});
 $('tp').onclick=()=>{show=!show;render()};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next()});
+$('liveBtn').onclick=()=>{
+  live=!live;
+  $('liveBtn').classList.toggle('on',live);
+  $('st').textContent=live?'Live Wiktionary scan active':'Fallback deck only';
+  if(live)pullLive(mode);
+};
+function pick(name){
+  mode=name;deck=buildDeck(name);i=0;
+  for(const b of $('langs').children)b.classList.toggle('on',b.textContent===name);
+  $('st').textContent=name==='All'?'All 6 decks mixed • Live scan ready':META[name].note;
+  render();
+  if(live)pullLive(name);
+}
+for(const name of ORDER){
+  const b=document.createElement('button');
+  b.textContent=name;
+  if(name===mode)b.className='on';
+  b.onclick=()=>{pick(name);burst=24;say();tick()};
+  $('langs').append(b);
+}
 if(S)S.getVoices();
-
-// Initialize with 'All' mode combining and shuffling all 6 languages
 deck=buildDeck(mode);
-mix(deck,0);
 render();
-preloadForMode(mode);
+if(live)pullLive(mode);
 
-// Wireframe alien glitch canvas animation
 const cv=document.querySelector('canvas'),x=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let w=0,h=0,d=1;
 function size(){w=cv.clientWidth;h=cv.clientHeight;d=window.devicePixelRatio||1;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0)}
