@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alien Signal Chinese</title>
+<meta name="claude:search" content="A vocabulary pad styled as an alien radio receiver, with 14 language channels, from Sumerian and Akkadian to Japanese, Greek, Hebrew, Hindi and Ukrainian. Each word appears over a glitching wireframe alien, is spoken aloud and shows its English meaning, by tapping or in an auto-advance mode. A poem mode reads a poem line by line while its stars join into a constellation.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+Cuneiform&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--case:#d5e4de;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--case:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--case:#000;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--case);display:flex;align-items:center;justify-content:center;font-family:"Share Tech Mono",ui-monospace,Menlo,"Noto Sans Cuneiform",monospace}
+.pad{--scr:#02090b;--g:#3dff9e;--c:#25e6ff;--m:#ff2bd0;--w:#eafff4;position:relative;width:calc(100% - 24px);max-width:440px;height:calc(100% - 24px);min-height:440px;max-height:760px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px;overflow:hidden;background:var(--scr);color:var(--g);border:1px solid var(--g);border-radius:4px 28px;box-shadow:0 0 0 4px var(--scr),0 0 0 5px var(--c);-webkit-user-select:none;user-select:none}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.pad::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.3) 2px 4px)}
+header,.hz,p,.row,#tp{position:relative}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:.85rem}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+.hz{flex:1;width:100%;background:none;border:0;color:var(--w);font-family:"PingFang SC","Noto Sans SC","Noto Sans Cuneiform",sans-serif;line-height:1.1;white-space:nowrap;text-shadow:0 0 3px var(--scr),0 0 18px var(--g)}
+.j{animation:j .45s steps(2)}
+.hz.verse{white-space:normal;font-size:clamp(1.35rem,min(6.5vw,7vh),5rem);line-height:1.6}
+@keyframes j{0%{transform:translateX(-12px) skewX(25deg);text-shadow:-9px 0 var(--m),9px 0 var(--c)}40%{transform:translateX(9px);text-shadow:7px 3px var(--m),-7px -3px var(--c);clip-path:inset(30% 0 20% 0)}70%{transform:translateX(-4px) skewX(-12deg)}}
+#py{color:var(--c);font-size:1.15rem;min-height:1.5em}
+#en{color:var(--w);font-size:1.35rem;margin:4px 0 8px}
+#st{font-size:.8rem;min-height:2.4em}
+.row{display:flex;width:100%}
+.row button{margin:0 5px}
+.row button{flex:1;padding:16px 0;font-size:1rem;color:var(--g);background:rgba(2,9,11,.85);border:1px solid var(--g)}
+.row button:active{background:var(--g);color:var(--scr)}
+#tp{margin-top:8px;padding:8px;font-size:.85rem;color:var(--c);background:none;border:0;text-decoration:underline}
+#ch{padding:4px 8px;color:var(--c);background:rgba(2,9,11,.85);border:1px solid var(--c)}
+#langs.open{display:flex}
+#langs{position:relative;display:none;flex-wrap:wrap;justify-content:center;margin-top:8px}
+#langs button{margin:3px}
+#langs button{padding:5px 7px;font-size:.72rem;color:var(--c);background:rgba(2,9,11,.85);border:1px solid var(--c)}
+#langs button.on{background:var(--c);color:var(--scr)}
+.bar{position:relative;width:100%;height:4px;margin-bottom:10px;background:rgba(61,255,158,.18)}
+.bar i{display:block;height:100%;background:var(--c);transform:scaleX(0);transform-origin:0 0}
+.bar i.run{animation:fill 10s linear forwards}
+@keyframes fill{to{transform:scaleX(1)}}
+#auto.on{background:var(--g);color:var(--scr)}
+@media (orientation:landscape){
+.pad{width:100%;height:100%;max-width:none;max-height:none;min-height:0;border:0;border-radius:0;box-shadow:none;padding:2vh 3vw}
+header{font-size:clamp(.75rem,2.4vh,1.6rem)}
+#langs{margin-top:0}
+#langs button{margin:2px 4px;padding:1vh 1.2vw;font-size:clamp(.75rem,2.4vh,1.6rem)}
+.hz{min-height:0}
+#py{font-size:clamp(1rem,4vh,3rem)}
+#en{font-size:clamp(1.1rem,5vh,3.5rem);margin:0}
+#st{font-size:clamp(.7rem,2vh,1.2rem);min-height:1.2em}
+.bar{margin-bottom:1vh}
+.row{max-width:60rem}
+.row button{padding:1.8vh 0;font-size:clamp(.9rem,3vh,2rem)}
+#tp{margin-top:0;padding:4px;font-size:clamp(.75rem,2.2vh,1.4rem)}
+}
+@media (prefers-reduced-motion:reduce){.j{animation:none}}
+</style>
+</head>
+<body>
+<main class="pad">
+<canvas aria-hidden="true"></canvas>
+<header><span>👾 alien signal</span><button id="ch" aria-expanded="false">☰ Languages</button><span id="ct"></span></header>
+<nav id="langs"></nav>
+<button class="hz" id="hz" lang="zh-CN"></button>
+<p id="py"></p>
+<p id="en"></p>
+<p id="st">Tap Auto for a new word every 10 seconds</p>
+<div class="bar"><i id="bar"></i></div>
+<div class="row"><button id="say">🔊 Hear</button><button id="auto">▶ Auto</button><button id="nx">Next</button></div>
+<button id="tp">Show pinyin</button>
+</main>
+<script>
+const W=`外星人|wàixīngrén|alien
+信号|xìnhào|signal
+星星|xīngxing|star
+月亮|yuèliang|moon
+太阳|tàiyáng|sun
+宇宙|yǔzhòu|universe
+飞船|fēichuán|spaceship
+梦|mèng|dream
+你好|nǐ hǎo|hello
+谢谢|xièxie|thank you
+再见|zàijiàn|goodbye
+我|wǒ|I, me
+你|nǐ|you
+朋友|péngyou|friend
+家|jiā|home, family
+爱|ài|love
+人|rén|person
+好|hǎo|good
+大|dà|big
+小|xiǎo|small
+水|shuǐ|water
+火|huǒ|fire
+山|shān|mountain
+树|shù|tree
+花|huā|flower
+雨|yǔ|rain
+风|fēng|wind
+天|tiān|sky, day
+猫|māo|cat
+狗|gǒu|dog
+鱼|yú|fish
+鸟|niǎo|bird
+吃|chī|to eat
+喝|hē|to drink
+看|kàn|to look
+听|tīng|to listen
+说|shuō|to speak
+走|zǒu|to walk
+跑|pǎo|to run
+睡觉|shuìjiào|to sleep
+学习|xuéxí|to study
+喜欢|xǐhuan|to like
+茶|chá|tea
+米饭|mǐfàn|cooked rice
+苹果|píngguǒ|apple
+书|shū|book
+手机|shǒujī|mobile phone
+电脑|diànnǎo|computer
+游戏|yóuxì|game
+今天|jīntiān|today
+明天|míngtiān|tomorrow
+昨天|zuótiān|yesterday
+红|hóng|red
+蓝|lán|blue
+绿色|lǜsè|green
+快乐|kuàilè|happy
+一|yī|one
+二|èr|two
+三|sān|three
+四|sì|four
+五|wǔ|five
+六|liù|six
+七|qī|seven
+八|bā|eight
+九|jiǔ|nine
+十|shí|ten
+百|bǎi|hundred
+妈妈|māma|mom
+爸爸|bàba|dad
+哥哥|gēge|older brother
+姐姐|jiějie|older sister
+弟弟|dìdi|younger brother
+妹妹|mèimei|younger sister
+老师|lǎoshī|teacher
+学生|xuésheng|student
+医生|yīshēng|doctor
+他|tā|he, him
+她|tā|she, her
+我们|wǒmen|we, us
+是|shì|to be
+不|bù|no, not
+有|yǒu|to have
+没有|méiyǒu|to not have
+很|hěn|very
+这|zhè|this
+那|nà|that
+什么|shénme|what
+谁|shéi|who
+哪里|nǎlǐ|where
+为什么|wèishénme|why
+怎么|zěnme|how
+请|qǐng|please
+对不起|duìbuqǐ|sorry
+想|xiǎng|to think, to want
+要|yào|to want
+来|lái|to come
+去|qù|to go
+买|mǎi|to buy
+写|xiě|to write
+读|dú|to read
+做|zuò|to do, to make
+玩|wán|to play
+知道|zhīdào|to know
+笑|xiào|to laugh, to smile
+哭|kū|to cry
+唱歌|chànggē|to sing
+跳舞|tiàowǔ|to dance
+飞|fēi|to fly
+学校|xuéxiào|school
+商店|shāngdiàn|shop
+医院|yīyuàn|hospital
+中国|Zhōngguó|China
+城市|chéngshì|city
+海|hǎi|sea
+云|yún|cloud
+面条|miàntiáo|noodles
+面包|miànbāo|bread
+牛奶|niúnǎi|milk
+咖啡|kāfēi|coffee
+鸡蛋|jīdàn|egg
+水果|shuǐguǒ|fruit
+菜|cài|vegetable, dish
+钱|qián|money
+车|chē|car, vehicle
+门|mén|door
+桌子|zhuōzi|table
+椅子|yǐzi|chair
+衣服|yīfu|clothes
+多|duō|many
+少|shǎo|few
+热|rè|hot
+冷|lěng|cold
+高|gāo|tall, high
+新|xīn|new
+旧|jiù|old (things)
+快|kuài|fast
+慢|màn|slow
+难|nán|difficult
+容易|róngyì|easy
+累|lèi|tired
+饿|è|hungry
+酷|kù|cool
+黑|hēi|black
+白|bái|white
+黄|huáng|yellow
+现在|xiànzài|now
+早上|zǎoshang|morning
+晚上|wǎnshang|evening
+年|nián|year
+时间|shíjiān|time
+马|mǎ|horse
+牛|niú|cow
+羊|yáng|sheep
+猪|zhū|pig
+兔子|tùzi|rabbit
+老虎|lǎohǔ|tiger
+龙|lóng|dragon
+熊猫|xióngmāo|panda
+猴子|hóuzi|monkey
+蛇|shé|snake
+头|tóu|head
+眼睛|yǎnjing|eye
+耳朵|ěrduo|ear
+鼻子|bízi|nose
+嘴|zuǐ|mouth
+手|shǒu|hand
+脚|jiǎo|foot
+心|xīn|heart
+雪|xuě|snow
+河|hé|river
+石头|shítou|stone
+草|cǎo|grass
+地球|dìqiú|Earth
+空气|kōngqì|air
+光|guāng|light
+飞机|fēijī|airplane
+火车|huǒchē|train
+公共汽车|gōnggòng qìchē|bus
+地铁|dìtiě|subway
+机场|jīchǎng|airport
+饭店|fàndiàn|restaurant
+银行|yínháng|bank
+公园|gōngyuán|park
+房间|fángjiān|room
+电视|diànshì|television
+电影|diànyǐng|movie
+音乐|yīnyuè|music
+照片|zhàopiàn|photo
+笔|bǐ|pen
+纸|zhǐ|paper
+床|chuáng|bed
+窗户|chuānghu|window
+钥匙|yàoshi|key
+帽子|màozi|hat
+肉|ròu|meat
+汤|tāng|soup
+糖|táng|sugar, candy
+果汁|guǒzhī|juice
+西瓜|xīguā|watermelon
+香蕉|xiāngjiāo|banana
+蛋糕|dàngāo|cake
+饺子|jiǎozi|dumplings
+开|kāi|to open
+关|guān|to close
+坐|zuò|to sit
+站|zhàn|to stand
+给|gěi|to give
+找|zhǎo|to look for
+帮助|bāngzhù|to help
+工作|gōngzuò|to work, job
+休息|xiūxi|to rest
+开始|kāishǐ|to begin
+问|wèn|to ask
+回答|huídá|to answer
+记得|jìde|to remember
+忘记|wàngjì|to forget
+等|děng|to wait
+穿|chuān|to wear
+洗|xǐ|to wash
+游泳|yóuyǒng|to swim
+短|duǎn|short
+远|yuǎn|far
+近|jìn|near
+好看|hǎokàn|good-looking
+好吃|hǎochī|tasty
+有趣|yǒuqù|interesting
+高兴|gāoxìng|glad
+生气|shēngqì|angry
+害怕|hàipà|scared
+干净|gānjìng|clean
+贵|guì|expensive
+便宜|piányi|cheap
+上|shàng|up, above
+下|xià|down, below
+里|lǐ|inside
+外|wài|outside
+前|qián|front
+后|hòu|behind
+左|zuǒ|left
+右|yòu|right
+星期|xīngqī|week
+小时|xiǎoshí|hour
+分钟|fēnzhōng|minute
+春天|chūntiān|spring
+夏天|xiàtiān|summer
+秋天|qiūtiān|autumn
+冬天|dōngtiān|winter
+名字|míngzi|name
+语言|yǔyán|language
+世界|shìjiè|world
+问题|wèntí|question
+答案|dá’àn|answer
+时候|shíhou|time, moment
+地方|dìfang|place
+东西|dōngxi|thing
+事情|shìqing|matter
+天气|tiānqì|weather
+身体|shēntǐ|body
+孩子|háizi|child
+男人|nánrén|man
+女人|nǚrén|woman
+认识|rènshi|to know someone
+觉得|juéde|to feel, to think
+可以|kěyǐ|can, may
+应该|yīnggāi|should
+一起|yìqǐ|together
+因为|yīnwèi|because
+所以|suǒyǐ|so
+但是|dànshì|but
+可能|kěnéng|maybe
+非常|fēicháng|extremely
+未来|wèilái|future
+机器人|jīqìrén|robot
+火箭|huǒjiàn|rocket
+行星|xíngxīng|planet
+银河|yínhé|Milky Way
+黑洞|hēidòng|black hole
+地图|dìtú|map
+故事|gùshi|story
+颜色|yánsè|color
+彗星|huìxīng|comet
+卫星|wèixīng|satellite
+宇航员|yǔhángyuán|astronaut
+火星|huǒxīng|Mars
+木星|mùxīng|Jupiter
+土星|tǔxīng|Saturn
+流星|liúxīng|meteor
+米|mǐ|uncooked rice
+蜂蜜|fēngmì|honey
+葡萄|pútao|grapes
+草莓|cǎoméi|strawberry
+蔬菜|shūcài|vegetables
+豆腐|dòufu|tofu
+熊|xióng|bear
+狼|láng|wolf
+鹰|yīng|eagle
+大象|dàxiàng|elephant
+蜜蜂|mìfēng|bee
+狐狸|húli|fox
+青蛙|qīngwā|frog
+蝴蝶|húdié|butterfly
+鲨鱼|shāyú|shark
+星辰|xīngchén|celestial stars
+神秘|shénmì|mysterious
+谜|mí|mystery, riddle
+星河|xīnghé|river of stars
+深邃|shēnsuì|profound, deep
+辽阔|liáokuò|vast
+未知|wèizhī|the unknown
+奇迹|qíjì|miracle
+夜空|yèkōng|night sky
+无数|wúshù|countless
+秘密|mìmì|secret
+仰望|yǎngwàng|to gaze up
+月光|yuèguāng|moonlight
+安静|ānjìng|quiet
+遥远|yáoyuǎn|faraway
+描绘|miáohuì|to depict
+数字|shùzì|number
+计算|jìsuàn|to calculate
+美丽|měilì|beautiful
+边界|biānjiè|boundary
+理解|lǐjiě|to understand
+闪耀|shǎnyào|to shine
+牙|yá|tooth
+头发|tóufa|hair
+脸|liǎn|face
+肚子|dùzi|belly
+腿|tuǐ|leg
+厨房|chúfáng|kitchen
+卧室|wòshì|bedroom
+浴室|yùshì|bathroom
+沙发|shāfā|sofa
+灯|dēng|lamp
+镜子|jìngzi|mirror
+冰箱|bīngxiāng|fridge
+杯子|bēizi|cup
+盘子|pánzi|plate
+筷子|kuàizi|chopsticks
+勺子|sháozi|spoon
+毛巾|máojīn|towel
+雨伞|yǔsǎn|umbrella
+鞋|xié|shoe
+裤子|kùzi|trousers
+起床|qǐchuáng|to get up
+做饭|zuòfàn|to cook
+打扫|dǎsǎo|to clean
+旅行|lǚxíng|to travel
+画画|huàhuà|to draw
+想念|xiǎngniàn|to miss someone
+希望|xīwàng|to hope
+勇敢|yǒnggǎn|brave
+聪明|cōngming|clever
+健康|jiànkāng|healthy`.split('\n').map(s=>s.split('|'));
+const P=s=>s.split('\n').map(r=>r.split('|'));
+let lang='Chinese',poem=false;
+const D={
+Sumerian:[['it-IT'],P(`𒀭|an|sky, heaven
+𒆠|ki|earth, place|chi
+𒀀|a|water
+𒌓|ud|day, sun
+𒀯|mul|star
+𒆳|kur|mountain, land
+𒈗|lugal|king
+𒂗|en|lord
+𒇽|lu₂|person|lu
+𒊩|munus|woman
+𒂼|ama|mother
+𒀜|ad|father
+𒌉|dumu|child
+𒂍|e₂|house, temple|e
+𒌷|uru|city
+𒃲|gal|big, great
+𒅆|igi|eye|ighi
+𒅗|ka|mouth
+𒋗|šu|hand|sciu
+𒊕|saĝ|head|sang
+𒄞|gud|ox
+𒇻|udu|sheep
+𒄩|ku₆|fish|cu
+𒌨|ur|dog
+𒉈|izi|fire
+𒄑|ĝeš|tree, wood|ghesh
+𒁾|dub|clay tablet
+𒍣|zi|life
+𒃻|ninda|bread
+𒂵|ga|milk
+𒀀𒊮|a-šag₄|field|asciag
+𒂍𒃲|e₂-gal|palace|egal
+𒎏|nin|lady, queen
+𒌨𒈤|ur-maḫ|lion|urmach
+𒀲|anše|donkey|ansce
+𒄷|mušen|bird|muscen
+𒊺|še|barley|sce
+𒄀|gi|reed|ghi
+𒅎|im|wind
+𒈣|ma₂|boat|ma
+𒁺|du|to go
+𒅥|gu₇|to eat|gu
+𒅘|nag|to drink
+𒋧|sum|to give
+𒄭|dug₃|good|dug
+𒈬|mu|name, year
+𒊮|šag₄|heart, inside|sciag
+𒉡|nu|not
+𒁹|diš|one|dish
+𒈫|min|two
+𒐈|eš₅|three|esh
+𒐉|limmu|four
+𒌋|u|ten
+𒌗|iti|month
+𒂊|e|to speak
+𒆬|kug|pure, shining|cug
+𒍏|urudu|copper
+𒋛|si|horn
+𒆠𒂗𒄀|ki-en-gi|Sumer|chienghi
+𒌉𒊩|dumu-munus|daughter|dumu munus
+𒌉𒍑|dumu-nita|son|dumu nita
+𒍑|nita|male
+𒀀𒀊𒁀|a-ab-ba|sea|aabba
+𒀊𒁀|ab-ba|elder, father|abba
+𒉌|i₃|oil|i
+𒁉|kaš|beer|cash
+𒀭𒌓|utu|Utu, sun god
+𒀭𒈹|inanna|Inanna, goddess
+𒅴|eme|tongue, language
+𒋀|šeš|brother|shesh
+𒀀𒇉|id₂|river|id
+𒉌𒌓|na₄|stone|na
+𒈨|me|divine power
+𒀭𒂗𒆠|enki|Enki, water god
+𒀭𒂗𒍪|suen|Suen, moon god
+𒈪|gi₆|night, black
+𒀭𒆠|an-ki|universe
+𒍪|zu|to know
+𒀯𒀯|mul-mul|stars`)],
+Akkadian:[['it-IT'],P(`𒀭|šamû|sky
+𒆠|erṣetu|earth
+𒀀|mû|water
+𒉈|išātu|fire
+𒌓|ūmu|day
+𒀯|kakkabu|star
+𒆳|šadû|mountain
+𒈗|šarru|king
+𒇽|awīlu|person
+𒊩|sinništu|woman
+𒂼|ummu|mother
+𒀜|abu|father
+𒂍|bītu|house
+𒌷|ālu|city
+𒃲|rabû|great
+𒅆|īnu|eye
+𒋗|qātu|hand
+𒄩|nūnu|fish
+𒁹|ištēn|one
+𒈫|šina|two
+𒐈|šalāš|three
+𒐉|erbe|four
+𒐊|ḫamiš|five
+𒅎|šāru|wind
+𒄷|iṣṣūru|bird
+𒈣|eleppu|boat
+𒃻|akalu|bread
+𒂵|šizbu|milk
+𒀲|imēru|donkey
+𒎏|bēltu|lady
+𒁾|ṭuppu|tablet
+𒍣|napištu|life
+𒌗|arḫu|month
+𒁺|alāku|to go
+𒅥|akālu|to eat
+𒅘|šatû|to drink
+𒌓|pesû|white
+𒈪|ṣalmu|black
+𒋛𒀀|sāmu|red
+𒅊|warqu|green
+𒋀|aḫu|brother
+𒌉𒊩|mārtu|daughter
+𒂍𒃲|ēkallu|palace
+𒈬|šattu|year
+𒊮|libbu|heart
+𒄭|ṭābu|good
+𒉌|šamnu|oil
+𒌋|ešer|ten
+𒄑|iṣu|tree, wood
+𒂗|bēlu|lord
+𒌉|māru|son
+𒅗|pû|mouth
+𒊕|rēšu|head
+𒄞|alpu|ox
+𒇻|immeru|sheep
+𒌨|kalbu|dog
+𒊺|še’u|barley
+𒀀𒇉|nāru|river
+𒄀|qanû|reed
+𒋛|qarnu|horn
+𒆬|ellu|pure`)],
+Nahuatl:[['es-MX','es-US','es-ES'],P(`niltze||hello
+tlazohcamati||thank you
+atl||water
+tletl||fire
+tlalli||earth|tlali
+ehecatl||wind
+tonatiuh||sun
+metztli||moon
+citlalin||star
+ilhuicatl||sky
+tepetl||mountain
+cuahuitl||tree
+xochitl||flower|shochitl
+calli||house|cali
+tlacatl||person
+cihuatl||woman
+nantli||mother
+tahtli||father
+conetl||child
+itzcuintli||dog
+michin||fish
+tototl||bird
+coatl||snake
+ocelotl||jaguar
+tochtli||rabbit
+cuauhtli||eagle
+yollotl||heart|yolotl
+cacahuatl||cacao
+cuicatl||song
+ce||one
+ome||two
+yei||three
+nahui||four
+macuilli||five|macuili
+chicuace||six|chicuase
+chicome||seven
+chicuei||eight
+chiucnahui||nine
+mahtlactli||ten|matlactli
+cualli||good|cuali
+axcan||now|ashcan
+moztla||tomorrow
+yalhua||yesterday
+tlahtolli||word, language|tlatoli
+amoxtli||book|amoshtli
+temictli||dream
+yohualli||night|youali
+tlahuilli||light|tlahuili
+tlaolli||maize kernels|tlaoli
+etl||bean
+chilli||chili pepper|chili
+ahuacatl||avocado
+tomatl||tomatillo
+iztatl||salt
+atoyatl||river
+tzontecomatl||head
+ixtelolotli||eye|ishtelolotli
+maitl||hand
+camatl||mouth
+yacatl||nose
+huey||big
+chichiltic||red
+iztac||white
+tliltic||black
+tlalticpac||the world
+altepetl||town, city
+ohtli||road|otli
+acalli||boat|acali
+amatl||paper
+tilmatli||cloak
+petlatl||woven mat
+comitl||pot
+molli||sauce|moli
+atolli||maize drink|atoli
+tamalli||tamale|tamali
+neuctli||honey
+papalotl||butterfly
+azcatl||ant
+cueyatl||frog
+coyotl||coyote
+mazatl||deer
+ozomatli||monkey
+cipactli||crocodile
+quiahuitl||rain
+mixtli||cloud|mishtli
+teocalli||temple|teocali
+tlamatini||wise person
+temachtiani||teacher
+tlilli||black ink|tlili
+citlalin popoca||comet
+teotl||god, sacred
+xiuhcoatl||fire serpent|shiuhcoatl
+ayohtli||squash|ayotli
+xitomatl||tomato|shitomatl
+nopalli||prickly pear cactus|nopali
+elotl||fresh corn
+tzapotl||sapote fruit
+tlacualli||food|tlacuali
+tianquiztli||market
+ayotl||turtle
+tecolotl||owl
+chapolin||grasshopper
+tzinacan||bat
+huitzilin||hummingbird|huitsilin
+cuetzpalin||lizard
+tecpatl||flint
+temazcalli||steam bath|temascali
+ichtacayotl||mystery
+ichtaca||secret, hidden
+tlanextli||light, glow
+huecatlan||deep
+huehca||far
+miec||many
+tlamahuizolli||marvel
+tlapohualli||number, count
+cualnezcayotl||beauty
+cualnezqui||beautiful
+ahcicacaqui||to understand
+tlachiya||to look
+matca||calmly
+pepetlaca||to shine
+cemanahuac||world, universe
+ilnamiqui||to remember
+tlantli||tooth
+nenepilli||tongue
+ixtli||face
+tlapechtli||bed
+tezcatl||mirror
+cactli||sandal
+xicalli||gourd cup
+tlecuilli||hearth
+huehuetl||drum
+quimichin||mouse
+totolin||turkey
+chimalli||shield`)],
+Maya:[['es-MX','es-US','es-ES'],P(`ba’ax ka wa’alik||hello
+dyos bo’otik||thank you
+ja’||water
+k’áak’||fire
+lu’um||earth
+ka’an||sky
+k’iin||sun, day
+uj||moon
+eek’||star
+iik’||wind
+che’||tree
+lool||flower
+naj||house
+na’||mother
+peek’||dog
+kay||fish
+báalam||jaguar
+ixi’im||maize
+jun||one
+ka’a||two
+óox||three
+kan||four
+jo’||five
+ich||eye
+k’ab||hand
+pool||head
+chi’||mouth
+miis||cat
+ch’íiich’||bird
+kaan||snake
+sak||white
+chak||red
+boox||black
+k’an||yellow
+ya’ax||green, blue
+cháak||rain
+yuum||father, lord
+suku’un||older brother
+kiik||older sister
+íiits’in||younger sibling
+paal||child
+máak||person
+k’áax||forest
+ja’ab||year
+áak’ab||night
+janal||food
+wenel||to sleep
+uts||good
+ook||foot
+ni’||nose
+xikin||ear
+koj||tooth
+nojoch||big
+chichan||small
+tuunich||stone
+bej||road
+k’áanab||sea
+muuyal||cloud
+t’u’ul||rabbit
+péepen||butterfly
+áak||turtle`)],
+Chinese:[['zh-CN','zh-TW'],W.slice()],
+Japanese:[['ja-JP'],P(`こんにちは|konnichiwa|hello
+ありがとう|arigatō|thank you
+水|mizu|water|みず
+火|hi|fire|ひ
+山|yama|mountain|やま
+空|sora|sky|そら
+星|hoshi|star|ほし
+月|tsuki|moon|つき
+太陽|taiyō|sun|たいよう
+海|umi|sea|うみ
+花|hana|flower|はな
+木|ki|tree|き
+雨|ame|rain|あめ
+猫|neko|cat|ねこ
+犬|inu|dog|いぬ
+友達|tomodachi|friend|ともだち
+夢|yume|dream|ゆめ
+宇宙|uchū|universe|うちゅう
+一|ichi|one|いち
+二|ni|two|に
+三|san|three|さん
+四|yon|four|よん
+五|go|five|ご
+手|te|hand|て
+目|me|eye|め
+口|kuchi|mouth|くち
+耳|mimi|ear|みみ
+雪|yuki|snow|ゆき
+森|mori|forest|もり
+学校|gakkō|school|がっこう
+先生|sensei|teacher|せんせい
+車|kuruma|car|くるま
+電車|densha|train|でんしゃ
+食べる|taberu|to eat|たべる
+飲む|nomu|to drink|のむ
+心|kokoro|heart|こころ
+母|haha|mother|はは
+父|chichi|father|ちち
+兄|ani|older brother|あに
+姉|ane|older sister|あね
+子供|kodomo|child|こども
+赤|aka|red|あか
+青|ao|blue|あお
+白|shiro|white|しろ
+黒|kuro|black|くろ
+朝|asa|morning|あさ
+夜|yoru|night|よる
+今日|kyō|today|きょう
+川|kawa|river|かわ
+風|kaze|wind|かぜ
+鳥|tori|bird|とり
+魚|sakana|fish|さかな
+本|hon|book|ほん
+家|ie|house|いえ
+人|hito|person|ひと
+足|ashi|foot, leg|あし
+頭|atama|head|あたま
+明日|ashita|tomorrow|あした
+昨日|kinō|yesterday|きのう
+見る|miru|to see|みる
+行く|iku|to go|いく`)],
+Latin:[['it-IT'],P(`salve||hello
+gratias||thank you|grazias
+vale||goodbye
+aqua||water
+ignis||fire
+terra||earth
+caelum||sky|celum
+sol||sun
+luna||moon
+stella||star
+mons||mountain
+mare||sea
+arbor||tree
+flos||flower
+domus||house
+homo||human
+femina||woman
+mater||mother
+pater||father
+amicus||friend
+amor||love
+vita||life
+cor||heart
+canis||dog
+feles||cat
+avis||bird
+piscis||fish
+liber||book
+lux||light
+nox||night
+dies||day
+somnium||dream
+ita||yes
+non||no, not
+unus||one
+duo||two
+tres||three
+quattuor||four
+quinque||five
+sex||six
+septem||seven
+octo||eight
+novem||nine
+decem||ten
+soror||sister
+frater||brother
+puer||boy
+puella||girl
+rex||king
+regina||queen
+caput||head
+oculus||eye
+manus||hand
+panis||bread
+lac||milk
+flumen||river
+nubes||cloud
+ventus||wind
+pluvia||rain
+nix||snow
+tempus||time
+equus||horse
+leo||lion
+bonus||good
+novus||new
+verbum||word
+lingua||language
+veritas||truth
+ego||I
+tu||you
+nos||we
+sum||I am
+amo||I love
+video||I see
+audio||I hear
+dico||I say
+lego||I read
+scribo||I write
+ambulo||I walk
+curro||I run
+dormio||I sleep
+bibo||I drink
+edo||I eat
+hodie||today
+cras||tomorrow
+heri||yesterday
+semper||always
+numquam||never
+silva||forest
+insula||island
+urbs||city
+via||road
+porta||gate, door
+mensa||table
+schola||school|scola
+magister||teacher
+discipulus||student
+sapientia||wisdom|sapienzia
+planeta||planet
+cometes||comet
+galaxia||galaxy
+mundus||world
+orbis||circle, globe
+astrum||star, constellation
+cibus||food
+malum||apple
+uva||grape
+mel||honey
+ovum||egg
+caro||meat
+holus||vegetable
+ursus||bear
+lupus||wolf
+aquila||eagle
+serpens||snake
+elephantus||elephant
+apis||bee
+vulpes||fox
+rana||frog
+ovis||sheep
+vacca||cow
+aenigma||riddle
+arcanus||mysterious
+sidus||star, constellation
+secretum||secret
+innumerabilis||countless
+suspicio||I gaze up
+quietus||quiet
+profundus||deep
+vastus||vast
+longinquus||faraway
+ignotus||unknown
+miraculum||miracle
+lumen||light
+tabula||tablet, map
+numerus||number
+pulcher||beautiful
+pulchritudo||beauty
+finis||boundary, end
+intellego||I understand
+fabula||story
+fulgeo||I shine
+dens||tooth
+capillus||hair
+facies||face
+venter||belly
+crus||leg
+pes||foot
+auris||ear
+nasus||nose
+os||mouth
+culina||kitchen
+cubiculum||bedroom
+lectus||bed
+fenestra||window
+speculum||mirror
+poculum||cup
+calceus||shoe
+clavis||key
+lucerna||lamp
+surgo||I get up
+coquo||I cook
+pingo||I paint
+spero||I hope
+fortis||brave
+sanus||healthy`)],
+Greek:[['el-GR'],P(`χαῖρε|chaîre|hello
+ὕδωρ|hýdōr|water
+πῦρ|pŷr|fire
+γῆ|gê|earth
+οὐρανός|ouranós|sky
+ἥλιος|hḗlios|sun
+σελήνη|selḗnē|moon
+ἀστήρ|astḗr|star
+θάλασσα|thálassa|sea
+ὄρος|óros|mountain
+ἄνθος|ánthos|flower
+οἶκος|oîkos|house
+ἄνθρωπος|ánthrōpos|human
+μήτηρ|mḗtēr|mother
+πατήρ|patḗr|father
+φίλος|phílos|friend
+ψυχή|psychḗ|soul
+σοφία|sophía|wisdom
+εἷς|heîs|one
+δύο|dýo|two
+τρεῖς|treîs|three
+τέτταρες|téttares|four
+πέντε|pénte|five
+χείρ|cheír|hand
+ὀφθαλμός|ophthalmós|eye
+κεφαλή|kephalḗ|head
+καρδία|kardía|heart
+δένδρον|déndron|tree
+ἵππος|híppos|horse
+κύων|kýōn|dog
+ἰχθύς|ikhthýs|fish
+ὄρνις|órnis|bird
+λόγος|lógos|word
+βιβλίον|biblíon|book
+φῶς|phôs|light
+νύξ|nýx|night
+ἀδελφός|adelphós|brother
+ἀδελφή|adelphḗ|sister
+παῖς|paîs|child
+ἐρυθρός|erythrós|red
+λευκός|leukós|white
+μέλας|mélas|black
+ἡμέρα|hēméra|day
+ἄρτος|ártos|bread
+γάλα|gála|milk
+πόλις|pólis|city
+εἰρήνη|eirḗnē|peace
+ἀγάπη|agápē|love
+ποταμός|potamós|river
+ἄνεμος|ánemos|wind
+νεφέλη|nephélē|cloud
+χιών|chiṓn|snow
+λέων|léōn|lion
+ἀετός|aetós|eagle
+ὀδούς|odoús|tooth
+πούς|poús|foot
+στόμα|stóma|mouth
+ἀλήθεια|alḗtheia|truth
+ὄνειρος|óneiros|dream
+θεός|theós|god
+βασιλεύς|basileús|king`)],
+Arabic:[['ar-SA','ar-001'],P(`مرحبا|marḥaban|hello
+شكرا|shukran|thank you
+سلام|salām|peace
+ماء|māʼ|water
+نار|nār|fire
+أرض|ʼarḍ|earth
+سماء|samāʼ|sky
+شمس|shams|sun
+قمر|qamar|moon
+نجمة|najma|star
+جبل|jabal|mountain
+بحر|baḥr|sea
+شجرة|shajara|tree
+زهرة|zahra|flower
+بيت|bayt|house
+رجل|rajul|man
+امرأة|imraʼa|woman
+أُمّ|ʼumm|mother
+أب|ʼab|father
+صديق|ṣadīq|friend
+حُبّ|ḥubb|love
+قلب|qalb|heart
+كلب|kalb|dog
+قطة|qiṭṭa|cat
+طائر|ṭāʼir|bird
+سمكة|samaka|fish
+كتاب|kitāb|book
+نور|nūr|light
+ليل|layl|night
+يوم|yawm|day
+خُبز|khubz|bread
+حُلم|ḥulm|dream
+نعم|naʿam|yes
+لا|lā|no
+واحد|wāḥid|one
+اثنان|ithnān|two
+ثلاثة|thalātha|three
+أربعة|arbaʿa|four
+خمسة|khamsa|five
+ستة|sitta|six
+سبعة|sabʿa|seven
+ثمانية|thamāniya|eight
+تسعة|tisʿa|nine
+عشرة|ʿashara|ten
+أخ|akh|brother
+أخت|ukht|sister
+ولد|walad|boy
+بنت|bint|girl
+مَلِك|malik|king
+رأس|raʼs|head
+عين|ʿayn|eye
+يد|yad|hand
+نهر|nahr|river
+مطر|maṭar|rain
+ريح|rīḥ|wind
+ثلج|thalj|snow
+حصان|ḥiṣān|horse
+أسد|asad|lion
+أحمر|aḥmar|red
+أبيض|abyaḍ|white
+أسود|aswad|black
+جديد|jadīd|new
+لغة|lugha|language
+كلمة|kalima|word
+أنا|anā|I
+أنت|anta|you
+هو|huwa|he
+هي|hiya|she
+نحن|naḥnu|we
+اليوم|al-yawm|today
+غداً|ghadan|tomorrow
+أمس|ams|yesterday
+مدرسة|madrasa|school
+مُعَلِّم|muʿallim|teacher
+طالب|ṭālib|student
+مدينة|madīna|city
+طريق|ṭarīq|road
+باب|bāb|door
+نافذة|nāfidha|window
+كرسي|kursī|chair
+قلم|qalam|pen
+ورقة|waraqa|sheet of paper
+قهوة|qahwa|coffee
+شاي|shāy|tea
+تفاحة|tuffāḥa|apple
+لحم|laḥm|meat
+ملح|milḥ|salt
+صباح|ṣabāḥ|morning
+مساء|masāʼ|evening
+مَن|man|who
+ماذا|mādhā|what
+أين|ayna|where
+لماذا|limādhā|why
+كيف|kayfa|how
+كوكب|kawkab|planet
+مجرة|majarra|galaxy
+فضاء|faḍāʼ|space
+صاروخ|ṣārūkh|rocket
+مُذَنَّب|mudhannab|comet
+كون|kawn|universe
+رائد فضاء|rāʼid faḍāʼ|astronaut
+أَرُزّ|aruzz|rice
+عسل|ʿasal|honey
+بيضة|bayḍa|egg
+عنب|ʿinab|grapes
+موز|mawz|bananas
+ذئب|dhiʼb|wolf
+دُبّ|dubb|bear
+نسر|nasr|eagle
+ثعبان|thuʿbān|snake
+فيل|fīl|elephant
+نحلة|naḥla|bee
+ثعلب|thaʿlab|fox
+ضفدع|ḍifdaʿ|frog
+بقرة|baqara|cow
+خروف|kharūf|sheep
+لغز|lughz|riddle
+غامض|ghāmiḍ|mysterious
+سِرّ|sirr|secret
+تَأَمُّل|taʼammul|contemplation
+هادئ|hādiʼ|quiet
+عميق|ʿamīq|deep
+واسع|wāsiʿ|vast
+بعيد|baʿīd|faraway
+مجهول|majhūl|unknown
+معجزة|muʿjiza|miracle
+خريطة|kharīṭa|map
+عدد|ʿadad|number
+جمال|jamāl|beauty
+جميل|jamīl|beautiful
+حدود|ḥudūd|boundaries
+فهم|fahm|understanding
+حكاية|ḥikāya|tale
+ضوء|ḍawʼ|light
+لمعان|lamaʿān|shine
+لا يُحصى|lā yuḥṣā|countless
+سِنّ|sinn|tooth
+شَعْر|shaʿr|hair
+وجه|wajh|face
+بطن|baṭn|belly
+ساق|sāq|leg
+قدم|qadam|foot
+أُذُن|ʼudhun|ear
+أنف|ʼanf|nose
+فَم|fam|mouth
+مطبخ|maṭbakh|kitchen
+غرفة|ghurfa|room
+سرير|sarīr|bed
+مرآة|mirʼāh|mirror
+كوب|kūb|cup
+حذاء|ḥidhāʼ|shoe
+مفتاح|miftāḥ|key
+مصباح|miṣbāḥ|lamp
+أطبخ|ʼaṭbukhu|I cook
+أرسم|ʼarsumu|I draw
+أَمَل|ʼamal|hope
+شجاع|shujāʿ|brave
+ذكي|dhakī|clever
+صحة|ṣiḥḥa|health`)],
+Hebrew:[['he-IL'],P(`שלום|shalom|hello, peace
+תודה|toda|thank you
+מים|mayim|water
+אש|esh|fire
+ארץ|eretz|earth
+שמים|shamayim|sky
+שמש|shemesh|sun
+ירח|yare’akh|moon
+כוכב|kokhav|star
+הר|har|mountain
+ים|yam|sea
+עץ|etz|tree
+פרח|perakh|flower
+בית|bayit|house
+אמא|ima|mom
+אבא|aba|dad
+לב|lev|heart
+חלום|khalom|dream
+אחד|ekhad|one
+שתיים|shtayim|two
+שלוש|shalosh|three
+ארבע|arba|four
+חמש|khamesh|five
+יד|yad|hand
+עין|ayin|eye
+ראש|rosh|head
+אף|af|nose
+כלב|kelev|dog
+חתול|khatul|cat
+דג|dag|fish
+ציפור|tsipor|bird
+לחם|lekhem|bread
+חלב|khalav|milk
+יום|yom|day
+כן|ken|yes
+לא|lo|no
+אח|akh|brother
+אחות|akhot|sister
+ילד|yeled|child
+אדום|adom|red
+לבן|lavan|white
+שחור|shakhor|black
+כחול|kakhol|blue
+בוקר|boker|morning
+ערב|erev|evening
+היום|hayom|today
+עיר|ir|city
+אהבה|ahava|love
+נהר|nahar|river
+רוח|ruakh|wind
+ענן|anan|cloud
+שלג|sheleg|snow
+אריה|aryeh|lion
+רגל|regel|foot, leg
+אוזן|ozen|ear
+ספר|sefer|book
+אור|or|light
+לילה|laila|night
+חבר|khaver|friend
+מלך|melekh|king
+ירוק|yarok|green`)],
+Sanskrit:[['hi-IN'],P(`जल|jala|water
+अग्नि|agni|fire
+भूमि|bhūmi|earth
+आकाश|ākāśa|sky
+सूर्य|sūrya|sun
+चन्द्र|candra|moon
+तारा|tārā|star
+पर्वत|parvata|mountain
+वृक्ष|vṛkṣa|tree
+पुष्प|puṣpa|flower
+गृह|gṛha|house
+माता|mātā|mother
+पिता|pitā|father
+मित्र|mitra|friend
+हृदय|hṛdaya|heart
+ज्ञान|jñāna|knowledge
+सत्य|satya|truth
+शान्ति|śānti|peace
+एक|eka|one
+द्वि|dvi|two
+त्रि|tri|three
+चतुर्|catur|four
+पञ्च|pañca|five
+हस्त|hasta|hand
+नेत्र|netra|eye
+शिरस्|śiras|head
+मुख|mukha|mouth
+अश्व|aśva|horse
+कुक्कुर|kukkura|dog
+मत्स्य|matsya|fish
+खग|khaga|bird
+क्षीर|kṣīra|milk
+फल|phala|fruit
+वायु|vāyu|wind
+वर्षा|varṣā|rain
+पुस्तक|pustaka|book
+भ्रातृ|bhrātṛ|brother
+स्वसृ|svasṛ|sister
+बाल|bāla|child
+रक्त|rakta|red
+श्वेत|śveta|white
+कृष्ण|kṛṣṇa|black
+दिन|dina|day
+रात्रि|rātri|night
+नगर|nagara|city
+गज|gaja|elephant
+सिंह|siṃha|lion
+प्रेम|prema|love
+नदी|nadī|river
+मेघ|megha|cloud
+हिम|hima|snow
+समुद्र|samudra|sea
+पाद|pāda|foot
+कर्ण|karṇa|ear
+दन्त|danta|tooth
+स्वप्न|svapna|dream
+राजा|rājā|king
+देव|deva|god
+धेनु|dhenu|cow
+सर्प|sarpa|snake
+मधु|madhu|honey`)],
+Hindi:[['hi-IN'],P(`नमस्ते|namaste|hello
+धन्यवाद|dhanyavād|thank you
+पानी|pānī|water
+आग|āg|fire
+धरती|dhartī|earth
+आसमान|āsmān|sky
+सूरज|sūraj|sun
+चाँद|chā̃d|moon
+पहाड़|pahāṛ|mountain
+पेड़|peṛ|tree
+फूल|phūl|flower
+घर|ghar|house
+माँ|mā̃|mother
+दोस्त|dost|friend
+दिल|dil|heart
+किताब|kitāb|book
+प्यार|pyār|love
+सपना|sapnā|dream
+एक|ek|one
+दो|do|two
+तीन|tīn|three
+चार|chār|four
+पाँच|pā̃ch|five
+हाथ|hāth|hand
+आँख|ā̃kh|eye
+सिर|sir|head
+मुँह|mũh|mouth
+कुत्ता|kuttā|dog
+बिल्ली|billī|cat
+मछली|machhlī|fish
+चिड़िया|chiṛiyā|bird
+रोटी|roṭī|bread
+दूध|dūdh|milk
+बारिश|bārish|rain
+हवा|havā|wind
+स्कूल|skūl|school
+भाई|bhāī|brother
+बहन|bahan|sister
+बच्चा|bachchā|child
+लाल|lāl|red
+सफ़ेद|safed|white
+काला|kālā|black
+नीला|nīlā|blue
+सुबह|subah|morning
+शाम|shām|evening
+आज|āj|today
+शहर|shahar|city
+अच्छा|achchhā|good
+नदी|nadī|river
+बादल|bādal|cloud
+बर्फ़|barf|snow, ice
+समुद्र|samudra|sea
+पैर|pair|foot
+कान|kān|ear
+नाक|nāk|nose
+दाँत|dā̃t|tooth
+राजा|rājā|king
+गाय|gāy|cow
+शेर|sher|lion
+सेब|seb|apple
+खुश|khush|happy`)],
+Russian:[['ru-RU'],P(`привет|privét|hi
+спасибо|spasíbo|thank you
+пока|poká|bye
+да|da|yes
+нет|net|no
+вода|vodá|water
+огонь|ogón’|fire
+земля|zemlyá|earth
+небо|nébo|sky
+солнце|sóntse|sun
+луна|luná|moon
+звезда|zvezdá|star
+гора|gorá|mountain
+море|móre|sea
+дерево|dérevo|tree
+цветок|tsvetók|flower
+дом|dom|house
+человек|chelovék|person
+мама|máma|mom
+папа|pápa|dad
+друг|drug|friend
+любовь|lyubóv’|love
+сердце|sértse|heart
+собака|sobáka|dog
+кошка|kóshka|cat
+птица|ptítsa|bird
+рыба|rýba|fish
+книга|kníga|book
+свет|svet|light
+ночь|noch’|night
+день|den’|day
+мечта|mechtá|dream
+один|odín|one
+два|dva|two
+три|tri|three
+четыре|chetýre|four
+пять|pyat’|five
+шесть|shest’|six
+семь|sem’|seven
+восемь|vósem’|eight
+девять|dévyat’|nine
+десять|désyat’|ten
+брат|brat|brother
+сестра|sestrá|sister
+мальчик|mál’chik|boy
+девочка|dévochka|girl
+голова|golová|head
+глаз|glaz|eye
+рука|ruká|hand
+река|reká|river
+дождь|dozhd’|rain
+ветер|véter|wind
+снег|sneg|snow
+лошадь|lóshad’|horse
+лев|lev|lion
+красный|krásnyy|red
+белый|bélyy|white
+чёрный|chyórnyy|black
+новый|nóvyy|new
+хороший|khoróshiy|good
+слово|slóvo|word
+язык|yazýk|language
+время|vrémya|time
+хорошо|khoroshó|well, OK
+я|ya|I
+ты|ty|you
+он|on|he
+она|oná|she
+мы|my|we
+сегодня|sevódnya|today
+завтра|závtra|tomorrow
+вчера|vcherá|yesterday
+школа|shkóla|school
+учитель|uchítel’|teacher
+ученик|ucheník|pupil
+город|górod|city
+дорога|doróga|road
+дверь|dver’|door
+окно|oknó|window
+стол|stol|table
+стул|stul|chair
+ручка|rúchka|pen
+чай|chai|tea
+кофе|kófe|coffee
+яблоко|yábloko|apple
+мясо|myáso|meat
+соль|sol’|salt
+утро|útro|morning
+вечер|vécher|evening
+кто|kto|who
+что|shto|what
+где|gde|where
+почему|pochemú|why
+как|kak|how
+планета|planéta|planet
+галактика|galáktika|galaxy
+космос|kósmos|space
+ракета|rakéta|rocket
+комета|kométa|comet
+вселенная|vselénnaya|universe
+космонавт|kosmonávt|astronaut
+рис|ris|rice
+мёд|myod|honey
+яйцо|yaitsó|egg
+виноград|vinográd|grapes
+банан|banán|banana
+волк|volk|wolf
+медведь|medvéd’|bear
+орёл|oryól|eagle
+змея|zmeyá|snake
+слон|slon|elephant
+пчела|pchelá|bee
+лиса|lisá|fox
+лягушка|lyagúshka|frog
+корова|koróva|cow
+овца|ovtsá|sheep
+тайна|táyna|mystery
+загадка|zagádka|riddle
+таинственный|taínstvennyy|mysterious
+секрет|sekrét|secret
+бесчисленный|beschíslennyy|countless
+тихий|tíkhiy|quiet
+глубокий|glubókiy|deep
+далёкий|dalyókiy|faraway
+бескрайний|beskráyniy|boundless
+неизвестный|neizvéstnyy|unknown
+чудо|chúdo|miracle
+карта|kárta|map
+число|chisló|number
+красота|krasotá|beauty
+красивый|krasívyy|beautiful
+край|kray|edge
+понимать|ponimát’|to understand
+история|istóriya|story
+сиять|siyát’|to shine
+смотреть|smotrét’|to look
+лунный свет|lúnnyy svet|moonlight
+зуб|zub|tooth
+волосы|vólosy|hair
+лицо|litsó|face
+живот|zhivót|belly
+нога|nogá|leg, foot
+ухо|úkho|ear
+нос|nos|nose
+рот|rot|mouth
+кухня|kúkhnya|kitchen
+комната|kómnata|room
+кровать|krovát’|bed
+зеркало|zérkalo|mirror
+чашка|cháshka|cup
+ложка|lózhka|spoon
+ботинок|botínok|boot
+ключ|klyuch|key
+лампа|lámpa|lamp
+готовить|gotóvit’|to cook
+рисовать|risovát’|to draw
+надежда|nadézhda|hope
+смелый|smélyy|brave
+умный|úmnyy|clever
+здоровый|zdoróvyy|healthy`)],
+Ukrainian:[['uk-UA'],P(`привіт|pryvít|hi
+дякую|diákuiu|thank you
+вода|vodá|water
+вогонь|vohón’|fire
+земля|zemliá|earth
+небо|nébo|sky
+сонце|sóntse|sun
+місяць|mísiats’|moon
+зірка|zírka|star
+гора|horá|mountain
+море|móre|sea
+квітка|kvítka|flower
+дім|dim|house
+друг|druh|friend
+серце|sértse|heart
+кіт|kit|cat
+ніч|nich|night
+мрія|mríia|dream
+один|odýn|one
+два|dva|two
+три|try|three
+чотири|chotýry|four
+п’ять|p’iat’|five
+рука|ruká|hand
+око|óko|eye
+голова|holová|head
+рот|rot|mouth
+пес|pes|dog
+риба|rýba|fish
+птах|ptakh|bird
+хліб|khlib|bread
+молоко|molokó|milk
+дощ|doshch|rain
+вітер|víter|wind
+школа|shkóla|school
+книга|knýha|book
+брат|brat|brother
+сестра|sestrá|sister
+дитина|dytýna|child
+червоний|chervónyi|red
+білий|bílyi|white
+чорний|chórnyi|black
+ранок|ránok|morning
+вечір|véchir|evening
+сьогодні|s’ohódni|today
+місто|místo|city
+любов|liubóv|love
+так|tak|yes
+річка|ríchka|river
+хмара|khmára|cloud
+сніг|snih|snow
+нога|nohá|leg, foot
+вухо|vúkho|ear
+ніс|nis|nose
+зуб|zub|tooth
+король|koról’|king
+корова|koróva|cow
+лев|lev|lion
+яблуко|yábluko|apple
+ні|ni|no
+мама|máma|mom`)]
+};
+
+const $=id=>document.getElementById(id),hz=$('hz'),S=window.speechSynthesis;
+let i=0,show=false,burst=0;
+function mix(from){for(let k=W.length-1;k>from;k--){const j=from+Math.floor(Math.random()*(k-from+1));[W[k],W[j]]=[W[j],W[k]]}}
+function render(){
+  const [h,p,m]=W[i],n=lang==='Sumerian'||lang==='Akkadian'?3:lang==='Chinese'||lang==='Japanese'?h.length:Math.max(1,h.length*.62);
+  hz.textContent=h;
+  hz.classList.toggle('verse',poem);
+  hz.style.fontSize=poem?(lang==='Sumerian'?'min(11vw,12vh)':''):`min(${Math.min(36,68/n)}vw,${Math.min(34,60/n)}vh)`;
+  $('py').textContent=show?p:'';
+  $('en').textContent=m;
+  $('ct').textContent=(i+1)+' / '+W.length;
+  $('tp').textContent=show?'Hide reading':'Show reading';
+}
+function noSound(msg){show=true;$('st').textContent=msg;render()}
+function say(){
+  if(!S||!window.SpeechSynthesisUtterance)return noSound('No sound in this browser, so readings are on');
+  const want=D[lang][0],pre=want[0].slice(0,2),v=S.getVoices(),f=l=>v.find(o=>o.lang.replace('_','-')===l);
+  const voice=want.map(f).find(Boolean)||(pre!=='zh'&&v.find(o=>o.lang.startsWith(pre)));
+  let t=W[i][3]||W[i][lang==='Sumerian'||lang==='Akkadian'?1:0];
+  if(lang==='Latin')t=t.replace(/ae|oe/g,'e');
+  if(lang==='Nahuatl'&&!W[i][3])t=t.replace(/x/g,'sh').replace(/ll/g,'l');
+  if(lang==='Sumerian'||lang==='Akkadian')t=t.replace(/[₀-₉]/g,'').replace(/š/g,'sh').replace(/g(?=[ei])/g,'gh');
+  if(lang==='Akkadian')t=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(lang==='Maya')t=t.replace(/x/g,'sh').replace(/’/g,'');
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=want[0];u.rate=.75;
+  if(voice)u.voice=voice;
+  else if(v.length)noSound('No voice found for this language, so readings are on');
+  else setTimeout(()=>{if(!S.getVoices().length)noSound('This screen has no voice. Mirror a phone to it for sound.')},1500);
+  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))noSound('Sound was blocked, so readings are on')};
+  S.cancel();S.speak(u);
+}
+function next(){
+  i++;
+  if(i>=W.length){if(!poem)mix(0);i=0}
+  render();
+  hz.classList.remove('j');void hz.offsetWidth;hz.classList.add('j');
+  burst=24;
+  say();
+  tick();
+  if(still)draw(0);
+}
+hz.onclick=$('say').onclick=()=>{burst=10;say()};
+$('ch').onclick=()=>$('ch').setAttribute('aria-expanded',$('langs').classList.toggle('open'));
+$('nx').onclick=next;
+const root=document.documentElement,rq=root.requestFullscreen||root.webkitRequestFullscreen;
+if(rq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)){const f=document.createElement('button');f.textContent='⛶ Full';f.onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else rq.call(root)};$('nx').after(f)}
+let auto=false,lock;
+function tick(){const b=$('bar');b.classList.remove('run');if(auto){void b.offsetWidth;b.classList.add('run')}}
+async function awake(){try{if(auto)lock=await navigator.wakeLock.request('screen');else if(lock)await lock.release()}catch(e){}}
+$('bar').onanimationend=next;
+$('auto').onclick=()=>{$('langs').classList.remove('open');auto=!auto;$('auto').textContent=auto?'⏸ Pause':'▶ Auto';$('auto').classList.toggle('on',auto);if(auto)say();tick();awake()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auto)awake()});
+$('tp').onclick=()=>{show=!show;render()};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')next()});
+if(S)S.getVoices();
+mix(1);render();
+const IC={Sumerian:'𒀭',Akkadian:'𒂗',Nahuatl:'☀',Maya:'◈',Chinese:'中',Japanese:'あ',Latin:'Ⅻ',Greek:'Ω',Arabic:'ع',Hebrew:'א',Sanskrit:'अ',Hindi:'ह',Russian:'Я',Ukrainian:'Ї'},NOTE={Sumerian:'sound reconstructed',Akkadian:'written with Sumerian word-signs',Nahuatl:'Spanish voice',Maya:'Yucatec, Spanish voice',Latin:'Italian voice',Greek:'ancient words, modern voice',Sanskrit:'Hindi voice'};
+function pick(name){
+  if(!V[name])poem=false;
+  lang=name;W.splice(0,W.length,...(poem?V[name].split('\n').map((l,k)=>{const[a,b]=l.split('|');return[a,b||'',EN[k]]}):D[name][1]));if(!poem)mix(0);i=0;
+  hz.lang=D[name][0][0];hz.dir=name==='Arabic'||name==='Hebrew'?'rtl':'ltr';
+  for(const b of $('langs').children)b.classList.toggle('on',b.dataset.n===name||(poem&&b.textContent==='✦ Poem'));
+  $('st').textContent=poem?(PN[name]||'✦ Tap the line to hear it'):'Transmission: '+name+(NOTE[name]?' · '+NOTE[name]:'');
+  render();
+}
+for(const name in D){const b=document.createElement('button');b.textContent=IC[name]+' '+name;b.dataset.n=name;if(name===lang)b.className='on';b.onclick=()=>{$('langs').classList.remove('open');pick(name);burst=24;say();tick()};$('langs').append(b)}
+const pb=document.createElement('button');pb.textContent='✦ Poem';pb.onclick=()=>{$('langs').classList.remove('open');poem=!poem;pick(poem&&!V[lang]?'Chinese':lang);burst=24;say();tick()};$('langs').append(pb);
+const PN={Sumerian:'Key Sumerian words echoing each line, not a translation',Nahuatl:'An attempt at Classical Nahuatl, not checked by a speaker'};
+const EN=`The Mystery Beyond the Stars
+In the night sky are countless stars,
+each one holds a secret of its own.
+Yet when I gaze up at the sky,
+I think of a mystery deeper than the stars.
+She is quiet as moonlight,
+deep as a faraway river of stars.
+No map can describe her world,
+no number can measure her beauty.
+Perhaps the universe has an edge,
+perhaps one day the stars will be understood.
+But her story stays as vast as the universe,
+and in every unknown, a miracle shines.`.split('\n');
+const V={
+Sumerian:`𒀭𒀯|an mul
+𒈪 𒀭 𒀯𒀯|gi₆ an mul mul
+𒀯 𒁹|mul diš
+𒅆 𒀭|igi an
+𒃲 𒀯|gal mul
+𒀭𒂗𒍪 𒌓|suen ud
+𒀀𒇉 𒀯|id₂ mul
+𒉡 𒁾 𒆠|nu dub ki
+𒉡 𒁹 𒉡 𒈫|nu diš nu min
+𒀭 𒆠|an ki
+𒌓 𒁹 𒀯 𒍪|ud diš mul zu
+𒊩 𒀭 𒆠 𒃲|munus an ki gal
+𒉡 𒍪 𒀯|nu zu mul`,
+Nahuatl:`Ichtacayotl citlaltin inalco
+Yohualtica ilhuicac cencah miec citlaltin,
+cecentetl quipiya iichtacayo.
+Auh in ihcuac niquimitta in citlaltin,
+niquilnamiqui ce ichtacayotl, ocachi ohui in ahmo citlaltin.
+Yehhuatl matca, in yuhqui metztli itlanex,
+huecatlan, in yuhqui huehca citlalatoyatl.
+Ahmo ce amatl huel quihtoz in icemanahuac,
+ahmo ce tlapohualli huel quitamachihuaz in icualnezca.
+Azo in cemanahuac quipiya itlamian,
+azo quemman tiquimiximatizque in citlaltin.
+Yece itlahtollo huei, in yuhqui cemanahuac,
+auh in itech mochi tlein ahmo ticmati, pepetlaca tlamahuizolli.`,
+Chinese:`星辰之外的谜|Xīngchén zhī wài de mí
+夜空中有无数颗星星，|Yèkōng zhōng yǒu wúshù kē xīngxing,
+每一颗都有自己的秘密。|Měi yì kē dōu yǒu zìjǐ de mìmì.
+可是，当我仰望星空，|Kěshì, dāng wǒ yǎngwàng xīngkōng,
+我想到一个比星辰更神秘的谜。|Wǒ xiǎngdào yí ge bǐ xīngchén gèng shénmì de mí.
+她像月光一样安静，|Tā xiàng yuèguāng yíyàng ānjìng,
+像遥远的星河一样深邃。|Xiàng yáoyuǎn de xīnghé yíyàng shēnsuì.
+没有地图能够描绘她的世界，|Méiyǒu dìtú nénggòu miáohuì tā de shìjiè,
+没有数字能够计算她的美丽。|Méiyǒu shùzì nénggòu jìsuàn tā de měilì.
+也许宇宙有它的边界，|Yěxǔ yǔzhòu yǒu tā de biānjiè,
+也许星星终有一天会被理解。|Yěxǔ xīngxing zhōng yǒu yì tiān huì bèi lǐjiě.
+但她的故事仍像宇宙一样辽阔，|Dàn tā de gùshi réng xiàng yǔzhòu yíyàng liáokuò,
+在每一个未知之中，闪耀着奇迹。|Zài měi yí ge wèizhī zhī zhōng, shǎnyàozhe qíjì.`,
+Latin:`Aenigma ultra sidera
+In caelo nocturno stellae innumerabiles sunt,
+unaquaeque suum secretum habet.
+Sed cum sidera suspicio,
+aenigma sideribus arcanius cogito.
+Illa quieta est sicut lumen lunae,
+profunda sicut flumen stellarum longinquum.
+Nulla tabula mundum eius describere potest,
+nullus numerus pulchritudinem eius metiri potest.
+Fortasse universum finem suum habet,
+fortasse stellae aliquando intellegentur.
+At fabula eius adhuc vasta est sicut mundus,
+et in omni re ignota miraculum fulget.`,
+Arabic:`لغز ما وراء النجوم
+في سماء الليل نجوم لا تُحصى،
+ولكل نجمة سرّها.
+لكن حين أتأمل السماء،
+أفكر في لغز أغمض من النجوم.
+هي هادئة كضوء القمر،
+عميقة كنهر نجوم بعيد.
+لا خريطة تستطيع أن ترسم عالمها،
+ولا عدد يستطيع أن يحسب جمالها.
+ربما للكون حدود،
+وربما تُفهم النجوم يومًا ما.
+لكن حكايتها تبقى واسعة كالكون،
+وفي كل مجهول تلمع معجزة.`,
+Russian:`Тайна за пределами звёзд
+В ночном небе бесчисленные звёзды,
+и у каждой есть свой секрет.
+Но когда я смотрю на звёзды,
+я думаю о тайне, что загадочнее звёзд.
+Она тиха, как лунный свет,
+глубока, как далёкая звёздная река.
+Ни одна карта не опишет её мир,
+ни одно число не измерит её красоту.
+Может быть, у Вселенной есть край,
+может быть, звёзды когда-нибудь будут поняты.
+Но её история безгранична, как космос,
+и в каждой неизвестности сияет чудо.`
+};
+
+const cv=document.querySelector('canvas'),x=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let w=0,h=0,d=1;
+function size(){w=cv.clientWidth;h=cv.clientHeight;d=window.devicePixelRatio||1;cv.width=w*d;cv.height=h*d;x.setTransform(d,0,0,d,0,0)}
+const rad=y=>Math.sqrt(Math.max(0,1-y*y))*(y<0?1:1-.55*y);
+function line(pts,col,al){x.beginPath();pts.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.strokeStyle=col;x.globalAlpha=al;x.stroke();x.globalAlpha=1}
+function draw(t){
+  x.clearRect(0,0,w,h);
+  const a=Math.sin(t/1800)*.7,s=Math.min(w*.36,h*.2),cy=h*.36,TAU=Math.PI*2;
+  const pr=(X,Y,Z)=>{const k=4/(4-(Z*Math.cos(a)-X*Math.sin(a)));return[w/2+(X*Math.cos(a)+Z*Math.sin(a))*s*k,cy+Y*1.3*s*k]};
+  const ring=(f,y)=>{const r=rad(y);return pr(r*Math.sin(f),y,r*Math.cos(f))};
+  for(let j=1;j<10;j++){const p=[];for(let k=0;k<=24;k++)p.push(ring(k/24*TAU,-Math.cos(j/10*Math.PI)));line(p,'#3dff9e',.25)}
+  for(let k=0;k<12;k++){const p=[];for(let j=0;j<=16;j++)p.push(ring(k/12*TAU,-Math.cos(j/16*Math.PI)));line(p,'#3dff9e',.18)}
+  for(const e of[-1,1]){
+    const p=[],g=-e*.5;
+    for(let k=0;k<=20;k++){
+      const u=Math.cos(k/20*TAU)*.3,v=Math.sin(k/20*TAU)*.12,X=e*.36+u*Math.cos(g)-v*Math.sin(g),Y=.2+u*Math.sin(g)+v*Math.cos(g),r=rad(Y);
+      p.push(pr(X,Y,Math.sqrt(Math.max(.02,r*r-X*X))));
+    }
+    line(p,'#ff2bd0',.5);
+  }
+  const hy=h*.7;
+  for(let k=-7;k<=7;k++)line([[w/2+k*14,hy],[w/2+k*w*.2,h]],'#25e6ff',.22);
+  for(let k=0;k<7;k++){const y=hy+((k+(t/900)%1)/7)**2*(h-hy);line([[0,y],[w,y]],'#25e6ff',.22)}
+  if(poem){
+    const q=[[.1,.2],[.22,.14],[.34,.21],[.47,.13],[.6,.2],[.73,.14],[.87,.22],[.91,.36],[.85,.52],[.72,.6],[.55,.55],[.38,.62],[.2,.55],[.09,.4]].map(p=>[p[0]*w,p[1]*h]);
+    line(q.slice(0,i+1),'#25e6ff',.6);
+    q.forEach((p,k)=>{x.globalAlpha=k===13?.3+.2*Math.sin(t/400):k<=i?1:.25;x.fillStyle=k===13?'#ff2bd0':'#eafff4';x.beginPath();x.arc(p[0],p[1],k===i?5:2.5,0,7);x.fill()});
+    x.globalAlpha=1;
+  }
+  if(!still&&(burst>0||Math.random()<.02)){
+    burst--;
+    for(let k=0;k<4;k++){
+      const y=Math.random()*h,sh=3+Math.random()*18;
+      x.drawImage(cv,0,y*d,w*d,sh*d,(Math.random()-.5)*50,y,w,sh);
+      x.fillStyle=k%2?'#ff2bd055':'#25e6ff55';
+      x.fillRect(Math.random()*w,y,Math.random()*90,2);
+    }
+  }
+}
+function loop(t){if(cv.clientWidth!==w||cv.clientHeight!==h)size();draw(still?0:t);if(!still)requestAnimationFrame(loop)}
+new ResizeObserver(()=>{size();if(still)draw(0)}).observe(cv);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
