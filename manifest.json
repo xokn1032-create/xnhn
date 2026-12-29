@@ -5,7 +5,7 @@
   "display": "standalone",
   "icons": [
     {
-      "src": "/icons/app-icon.png",
+      "src": "/icons/app-icon.jpg",
       "sizes": "512x512",
       "type": "image/png"
     }
